@@ -1,0 +1,115 @@
+{
+ "_": "Consultas PromQL do console do homelab. h = guarda histórico (gráfico); by = rótulo que separa as séries. O console ao vivo e a gravação (gravar.py) leem daqui.",
+ "cpu": {
+  "e": "100*(1-avg(rate(windows_cpu_time_seconds_total{mode=\"idle\"}[2m])))",
+  "h": 1
+ },
+ "cores": {
+  "e": "100*(1-avg by (core)(rate(windows_cpu_time_seconds_total{mode=\"idle\"}[2m])))",
+  "h": 1,
+  "by": "core"
+ },
+ "mem": {
+  "e": "windows_memory_physical_total_bytes-windows_memory_available_bytes",
+  "h": 1
+ },
+ "memT": {
+  "e": "windows_memory_physical_total_bytes"
+ },
+ "disco": {
+  "e": "windows_logical_disk_size_bytes{volume=\"C:\"}-windows_logical_disk_free_bytes{volume=\"C:\"}"
+ },
+ "discoT": {
+  "e": "windows_logical_disk_size_bytes{volume=\"C:\"}"
+ },
+ "rx": {
+  "e": "sum(rate(windows_net_bytes_received_total[2m]))",
+  "h": 1
+ },
+ "tx": {
+  "e": "sum(rate(windows_net_bytes_sent_total[2m]))",
+  "h": 1
+ },
+ "ioR": {
+  "e": "sum(rate(windows_physical_disk_read_bytes_total[2m]))",
+  "h": 1
+ },
+ "ioW": {
+  "e": "sum(rate(windows_physical_disk_write_bytes_total[2m]))",
+  "h": 1
+ },
+ "ligado": {
+  "e": "time()-windows_system_boot_time_timestamp"
+ },
+ "dkCpu": {
+  "e": "100*sum(rate(container_cpu_usage_seconds_total{job=\"cadvisor\",id=\"/\"}[3m]))/sum(machine_cpu_cores{job=\"cadvisor\"})",
+  "h": 1
+ },
+ "dkMem": {
+  "e": "sum(container_memory_working_set_bytes{job=\"cadvisor\",id=\"/\"})",
+  "h": 1
+ },
+ "dkMemT": {
+  "e": "sum(machine_memory_bytes{job=\"cadvisor\"})"
+ },
+ "svc": {
+  "e": "probe_success{job=\"hub-services\"}",
+  "by": "svc"
+ },
+ "svcMs": {
+  "e": "1000*probe_duration_seconds{job=\"hub-services\"}",
+  "h": 1,
+  "by": "svc"
+ },
+ "rps": {
+  "e": "sum(rate(balcao_http_requests_total[2m]))",
+  "h": 1
+ },
+ "p95": {
+  "e": "1000*histogram_quantile(0.95,sum by (le)(rate(balcao_http_request_duration_seconds_bucket[2m])))",
+  "h": 1
+ },
+ "erros": {
+  "e": "100*(sum(rate(balcao_http_requests_total{status=~\"5..\"}[2m])) or vector(0))/clamp_min(sum(rate(balcao_http_requests_total[2m])),0.001)",
+  "h": 1
+ },
+ "pedidos": {
+  "e": "sum(kube_deployment_status_replicas_available{namespace=\"balcao\",deployment=\"balcao-api\"}) or vector(0)"
+ },
+ "replT": {
+  "e": "sum(kube_deployment_spec_replicas{namespace=\"balcao\",deployment=\"balcao-api\"})"
+ },
+ "rotas": {
+  "e": "sum by (rota)(rate(balcao_http_requests_total[2m]))",
+  "by": "rota"
+ },
+ "podsOk": {
+  "e": "sum(kube_pod_status_ready{condition=\"true\"})"
+ },
+ "pods": {
+  "e": "count(kube_pod_status_ready{condition=\"true\"})"
+ },
+ "reinicios": {
+  "e": "sum(kube_pod_container_status_restarts_total)"
+ },
+ "pvc": {
+  "e": "sum(kube_persistentvolumeclaim_status_phase{phase=\"Bound\"})"
+ },
+ "podMem": {
+  "e": "topk(8,sum by (pod)(container_memory_working_set_bytes{job=\"k8s-cadvisor\",pod!=\"\"}))",
+  "by": "pod"
+ },
+ "alertas": {
+  "e": "ALERTS{alertstate=~\"firing|pending\"}",
+  "by": "alertname"
+ },
+ "alvos": {
+  "e": "sum(up)"
+ },
+ "alvosT": {
+  "e": "count(up)"
+ },
+ "alvosL": {
+  "e": "up"
+ }
+}

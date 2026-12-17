@@ -1,0 +1,38 @@
+# Conta do Atlas: só o namespace balcao. Lê pods, logs e eventos; mexe só em deployments (ligar e desfazer incidentes de treino).
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: atlas, namespace: balcao }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: atlas-treino, namespace: balcao }
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, events]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments, replicasets]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments, deployments/scale]
+    resourceNames: [mongo-exporter, balcao-api, balcao-borda, mongo-proxy]
+    verbs: [patch, update]
+  # Toxiproxy (mongo-proxy): o Atlas liga e desliga a lentidão entre a API e o banco
+  - apiGroups: [""]
+    resources: [services/proxy]
+    resourceNames: [mongo-proxy, "mongo-proxy:api"]
+    verbs: [get, create, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: atlas-treino, namespace: balcao }
+subjects: [{ kind: ServiceAccount, name: atlas, namespace: balcao }]
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: atlas-treino }
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: atlas-token
+  namespace: balcao
+  annotations: { kubernetes.io/service-account.name: atlas }
+type: kubernetes.io/service-account-token

@@ -1,0 +1,941 @@
+{
+ "editable": true,
+ "panels": [
+  {
+   "datasource": {
+    "type": "alexanderzobnin-zabbix-datasource",
+    "uid": "PA67C5EADE9207728"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "fixedColor": "green",
+      "mode": "fixed"
+     },
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 0,
+    "y": 0
+   },
+   "id": 1,
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value"
+   },
+   "targets": [
+    {
+     "application": {
+      "filter": ""
+     },
+     "datasource": {
+      "type": "alexanderzobnin-zabbix-datasource",
+      "uid": "PA67C5EADE9207728"
+     },
+     "group": {
+      "filter": "Demo"
+     },
+     "host": {
+      "filter": "homelab"
+     },
+     "item": {
+      "filter": "/^Containers running$/"
+     },
+     "itemTag": {
+      "filter": ""
+     },
+     "options": {
+      "disableDataAlignment": false,
+      "showDisabledItems": false,
+      "skipEmptyValues": false,
+      "useZabbixValueMapping": true
+     },
+     "queryType": "0",
+     "refId": "A"
+    }
+   ],
+   "title": "Contêineres rodando",
+   "type": "stat"
+  },
+  {
+   "datasource": {
+    "type": "alexanderzobnin-zabbix-datasource",
+    "uid": "PA67C5EADE9207728"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "fixedColor": "orange",
+      "mode": "fixed"
+     },
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 4,
+    "y": 0
+   },
+   "id": 2,
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value"
+   },
+   "targets": [
+    {
+     "application": {
+      "filter": ""
+     },
+     "datasource": {
+      "type": "alexanderzobnin-zabbix-datasource",
+      "uid": "PA67C5EADE9207728"
+     },
+     "group": {
+      "filter": "Demo"
+     },
+     "host": {
+      "filter": "homelab"
+     },
+     "item": {
+      "filter": "/^Containers stopped$/"
+     },
+     "itemTag": {
+      "filter": ""
+     },
+     "options": {
+      "disableDataAlignment": false,
+      "showDisabledItems": false,
+      "skipEmptyValues": false,
+      "useZabbixValueMapping": true
+     },
+     "queryType": "0",
+     "refId": "A"
+    }
+   ],
+   "title": "Parados",
+   "type": "stat"
+  },
+  {
+   "datasource": {
+    "type": "alexanderzobnin-zabbix-datasource",
+    "uid": "PA67C5EADE9207728"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "fixedColor": "blue",
+      "mode": "fixed"
+     },
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 8,
+    "y": 0
+   },
+   "id": 3,
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value"
+   },
+   "targets": [
+    {
+     "application": {
+      "filter": ""
+     },
+     "datasource": {
+      "type": "alexanderzobnin-zabbix-datasource",
+      "uid": "PA67C5EADE9207728"
+     },
+     "group": {
+      "filter": "Demo"
+     },
+     "host": {
+      "filter": "homelab"
+     },
+     "item": {
+      "filter": "/^Containers total$/"
+     },
+     "itemTag": {
+      "filter": ""
+     },
+     "options": {
+      "disableDataAlignment": false,
+      "showDisabledItems": false,
+      "skipEmptyValues": false,
+      "useZabbixValueMapping": true
+     },
+     "queryType": "0",
+     "refId": "A"
+    }
+   ],
+   "title": "Total",
+   "type": "stat"
+  },
+  {
+   "datasource": {
+    "type": "alexanderzobnin-zabbix-datasource",
+    "uid": "PA67C5EADE9207728"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "fixedColor": "purple",
+      "mode": "fixed"
+     },
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 4,
+    "x": 12,
+    "y": 0
+   },
+   "id": 4,
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "textMode": "value"
+   },
+   "targets": [
+    {
+     "application": {
+      "filter": ""
+     },
+     "datasource": {
+      "type": "alexanderzobnin-zabbix-datasource",
+      "uid": "PA67C5EADE9207728"
+     },
+     "group": {
+      "filter": "Demo"
+     },
+     "host": {
+      "filter": "homelab"
+     },
+     "item": {
+      "filter": "/^Images total$/"
+     },
+     "itemTag": {
+      "filter": ""
+     },
+     "options": {
+      "disableDataAlignment": false,
+      "showDisabledItems": false,
+      "skipEmptyValues": false,
+      "useZabbixValueMapping": true
+     },
+     "queryType": "0",
+     "refId": "A"
+    }
+   ],
+   "title": "Imagens",
+   "type": "stat"
+  },
+  {
+   "datasource": {
+    "type": "alexanderzobnin-zabbix-datasource",
+    "uid": "PA67C5EADE9207728"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "fixedColor": "teal",
+      "mode": "fixed"
+     },
+     "unit": "bytes"
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "h": 4,
+    "w": 8,
+    "x": 16,
+    "y": 0
+   },
+   "id": 5,
+   "options": {
+    "colorMode": "value",
+    "graphMode": "area",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   },
+   "targets": [
+    {
+     "application": {
+      "filter": ""
+     },
+     "datasource": {
+      "type": "alexanderzobnin-zabbix-datasource",
+      "uid": "PA67C5EADE9207728"
+     },
+     "group": {
+      "filter": "Demo"
+     },
+     "host": {
+      "filter": "homelab"
+     },
+     "item": {
+      "filter": "/^Containers size$/"
+     },
+     "itemTag": {
+      "filter": ""
+     },
+     "options": {
+      "disableDataAlignment": false,
+      "showDisabledItems": false,
+      "skipEmptyValues": false,
+      "useZabbixValueMapping": true
+     },
+     "queryType": "0",
+     "refId": "A"
+    }
+   ],
+   "title": "Uso de disco do Docker",
+   "type": "stat"
+  },
+  {
+   "datasource": {
+    "type": "alexanderzobnin-zabbix-datasource",
+    "uid": "PA67C5EADE9207728"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "fillOpacity": 18,
+      "lineWidth": 2,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "none"
+      }
+     },
+     "unit": "percent"
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 0,
+    "y": 4
+   },
+   "id": 6,
+   "options": {
+    "legend": {
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ],
+     "displayMode": "table",
+     "placement": "right"
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "targets": [
+    {
+     "application": {
+      "filter": ""
+     },
+     "datasource": {
+      "type": "alexanderzobnin-zabbix-datasource",
+      "uid": "PA67C5EADE9207728"
+     },
+     "group": {
+      "filter": "Demo"
+     },
+     "host": {
+      "filter": "homelab"
+     },
+     "item": {
+      "filter": "/^Container .*: CPU percent usage$/"
+     },
+     "itemTag": {
+      "filter": ""
+     },
+     "options": {
+      "disableDataAlignment": false,
+      "showDisabledItems": false,
+      "skipEmptyValues": false,
+      "useZabbixValueMapping": true
+     },
+     "queryType": "0",
+     "refId": "A"
+    }
+   ],
+   "title": "CPU por contêiner (%)",
+   "transformations": [
+    {
+     "id": "renameByRegex",
+     "options": {
+      "regex": "Container /(?:homelab-cockpit-)?(.*?)(?:-1)?: .*",
+      "renamePattern": "$1"
+     }
+    }
+   ],
+   "type": "timeseries"
+  },
+  {
+   "datasource": {
+    "type": "alexanderzobnin-zabbix-datasource",
+    "uid": "PA67C5EADE9207728"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "fillOpacity": 18,
+      "lineWidth": 2,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "normal"
+      }
+     },
+     "unit": "bytes"
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 12,
+    "y": 4
+   },
+   "id": 7,
+   "options": {
+    "legend": {
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ],
+     "displayMode": "table",
+     "placement": "right"
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "targets": [
+    {
+     "application": {
+      "filter": ""
+     },
+     "datasource": {
+      "type": "alexanderzobnin-zabbix-datasource",
+      "uid": "PA67C5EADE9207728"
+     },
+     "group": {
+      "filter": "Demo"
+     },
+     "host": {
+      "filter": "homelab"
+     },
+     "item": {
+      "filter": "/^Container .*: Memory usage total$/"
+     },
+     "itemTag": {
+      "filter": ""
+     },
+     "options": {
+      "disableDataAlignment": false,
+      "showDisabledItems": false,
+      "skipEmptyValues": false,
+      "useZabbixValueMapping": true
+     },
+     "queryType": "0",
+     "refId": "A"
+    }
+   ],
+   "title": "Memória por contêiner",
+   "transformations": [
+    {
+     "id": "renameByRegex",
+     "options": {
+      "regex": "Container /(?:homelab-cockpit-)?(.*?)(?:-1)?: .*",
+      "renamePattern": "$1"
+     }
+    }
+   ],
+   "type": "timeseries"
+  },
+  {
+   "datasource": {
+    "type": "alexanderzobnin-zabbix-datasource",
+    "uid": "PA67C5EADE9207728"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "fillOpacity": 18,
+      "lineWidth": 2,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "none"
+      }
+     },
+     "unit": "Bps"
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 0,
+    "y": 13
+   },
+   "id": 8,
+   "options": {
+    "legend": {
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ],
+     "displayMode": "table",
+     "placement": "right"
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "targets": [
+    {
+     "application": {
+      "filter": ""
+     },
+     "datasource": {
+      "type": "alexanderzobnin-zabbix-datasource",
+      "uid": "PA67C5EADE9207728"
+     },
+     "group": {
+      "filter": "Demo"
+     },
+     "host": {
+      "filter": "homelab"
+     },
+     "item": {
+      "filter": "/^Container .*: Networks bytes received per second$/"
+     },
+     "itemTag": {
+      "filter": ""
+     },
+     "options": {
+      "disableDataAlignment": false,
+      "showDisabledItems": false,
+      "skipEmptyValues": false,
+      "useZabbixValueMapping": true
+     },
+     "queryType": "0",
+     "refId": "A"
+    }
+   ],
+   "title": "Rede recebida por contêiner",
+   "transformations": [
+    {
+     "id": "renameByRegex",
+     "options": {
+      "regex": "Container /(?:homelab-cockpit-)?(.*?)(?:-1)?: .*",
+      "renamePattern": "$1"
+     }
+    }
+   ],
+   "type": "timeseries"
+  },
+  {
+   "datasource": {
+    "type": "alexanderzobnin-zabbix-datasource",
+    "uid": "PA67C5EADE9207728"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "fillOpacity": 18,
+      "lineWidth": 2,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "none"
+      }
+     },
+     "unit": "Bps"
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "h": 9,
+    "w": 12,
+    "x": 12,
+    "y": 13
+   },
+   "id": 9,
+   "options": {
+    "legend": {
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ],
+     "displayMode": "table",
+     "placement": "right"
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "targets": [
+    {
+     "application": {
+      "filter": ""
+     },
+     "datasource": {
+      "type": "alexanderzobnin-zabbix-datasource",
+      "uid": "PA67C5EADE9207728"
+     },
+     "group": {
+      "filter": "Demo"
+     },
+     "host": {
+      "filter": "homelab"
+     },
+     "item": {
+      "filter": "/^Container .*: Networks bytes sent per second$/"
+     },
+     "itemTag": {
+      "filter": ""
+     },
+     "options": {
+      "disableDataAlignment": false,
+      "showDisabledItems": false,
+      "skipEmptyValues": false,
+      "useZabbixValueMapping": true
+     },
+     "queryType": "0",
+     "refId": "A"
+    }
+   ],
+   "title": "Rede enviada por contêiner",
+   "transformations": [
+    {
+     "id": "renameByRegex",
+     "options": {
+      "regex": "Container /(?:homelab-cockpit-)?(.*?)(?:-1)?: .*",
+      "renamePattern": "$1"
+     }
+    }
+   ],
+   "type": "timeseries"
+  },
+  {
+   "datasource": {
+    "type": "alexanderzobnin-zabbix-datasource",
+    "uid": "PA67C5EADE9207728"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "fillOpacity": 18,
+      "lineWidth": 2,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "none"
+      }
+     },
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "h": 7,
+    "w": 12,
+    "x": 0,
+    "y": 22
+   },
+   "id": 10,
+   "options": {
+    "legend": {
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ],
+     "displayMode": "table",
+     "placement": "right"
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "targets": [
+    {
+     "application": {
+      "filter": ""
+     },
+     "datasource": {
+      "type": "alexanderzobnin-zabbix-datasource",
+      "uid": "PA67C5EADE9207728"
+     },
+     "group": {
+      "filter": "Demo"
+     },
+     "host": {
+      "filter": "homelab"
+     },
+     "item": {
+      "filter": "/^Container .*: Current PIDs count$/"
+     },
+     "itemTag": {
+      "filter": ""
+     },
+     "options": {
+      "disableDataAlignment": false,
+      "showDisabledItems": false,
+      "skipEmptyValues": false,
+      "useZabbixValueMapping": true
+     },
+     "queryType": "0",
+     "refId": "A"
+    }
+   ],
+   "title": "Processos (PIDs) por contêiner",
+   "transformations": [
+    {
+     "id": "renameByRegex",
+     "options": {
+      "regex": "Container /(?:homelab-cockpit-)?(.*?)(?:-1)?: .*",
+      "renamePattern": "$1"
+     }
+    }
+   ],
+   "type": "timeseries"
+  },
+  {
+   "datasource": {
+    "type": "alexanderzobnin-zabbix-datasource",
+    "uid": "PA67C5EADE9207728"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "fillOpacity": 18,
+      "lineWidth": 2,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "none"
+      }
+     },
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "h": 7,
+    "w": 12,
+    "x": 12,
+    "y": 22
+   },
+   "id": 11,
+   "options": {
+    "legend": {
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ],
+     "displayMode": "table",
+     "placement": "right"
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "targets": [
+    {
+     "application": {
+      "filter": ""
+     },
+     "datasource": {
+      "type": "alexanderzobnin-zabbix-datasource",
+      "uid": "PA67C5EADE9207728"
+     },
+     "group": {
+      "filter": "Demo"
+     },
+     "host": {
+      "filter": "homelab"
+     },
+     "item": {
+      "filter": "/^Container .*: Restart count$/"
+     },
+     "itemTag": {
+      "filter": ""
+     },
+     "options": {
+      "disableDataAlignment": false,
+      "showDisabledItems": false,
+      "skipEmptyValues": false,
+      "useZabbixValueMapping": true
+     },
+     "queryType": "0",
+     "refId": "A"
+    }
+   ],
+   "title": "Reinícios por contêiner",
+   "transformations": [
+    {
+     "id": "renameByRegex",
+     "options": {
+      "regex": "Container /(?:homelab-cockpit-)?(.*?)(?:-1)?: .*",
+      "renamePattern": "$1"
+     }
+    }
+   ],
+   "type": "timeseries"
+  },
+  {
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "fillOpacity": 20,
+      "lineWidth": 2,
+      "showPoints": "never"
+     },
+     "unit": "percent"
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 29
+   },
+   "id": 12,
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum by (instance) (rate(container_cpu_usage_seconds_total{id=\"/\"}[2m])) * 100",
+     "legendFormat": "{{instance}}",
+     "refId": "A"
+    }
+   ],
+   "title": "Host Docker - CPU (cAdvisor / Prometheus)",
+   "type": "timeseries"
+  },
+  {
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "fillOpacity": 20,
+      "lineWidth": 2,
+      "showPoints": "never"
+     },
+     "unit": "bytes"
+    },
+    "overrides": []
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 29
+   },
+   "id": 13,
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "container_memory_working_set_bytes{id=\"/\"}",
+     "legendFormat": "{{instance}}",
+     "refId": "A"
+    }
+   ],
+   "title": "Host Docker - Memória em uso (cAdvisor / Prometheus)",
+   "type": "timeseries"
+  }
+ ],
+ "refresh": "30s",
+ "schemaVersion": 39,
+ "tags": [
+  "cockpit",
+  "docker"
+ ],
+ "time": {
+  "from": "now-1h",
+  "to": "now"
+ },
+ "timezone": "browser",
+ "title": "Contêineres - Docker (homelab)",
+ "uid": "containers-docker"
+}

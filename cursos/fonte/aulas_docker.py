@@ -1,0 +1,153 @@
+# -*- coding: utf-8 -*-
+"""Curso "Docker na prática" (7 aulas): do primeiro contêiner até a sua imagem rodando no Kubernetes.
+Mesmo formato do aulas_extra.py: aula (passos), exercício de múltipla escolha + "o que aprendemos", desafio sem cola.
+Tudo roda no terminal do Atlas (PowerShell no servidor). Pasta de trabalho: C:\\estudo-docker.
+Portas reservadas ao curso: 18080-18084 (Docker) e a NodePort que o Kubernetes sortear (aula 7, namespace estudo).
+"""
+from aulas_extra import _p, _rx
+
+PASTA = r'C:\estudo-docker'
+
+DOCKER_TRILHA = dict(id='docker', curto='Docker', nome='Docker na prática: do contêiner à sua imagem no Kubernetes',
+                     desc='imagem e contêiner, logs e exec, Dockerfile, volumes, rede, Compose e a ponte para o Kubernetes',
+                     meta='Empacotar um programa numa imagem sua, rodar, guardar dados, ligar contêineres e entregar a imagem ao Kubernetes.')
+
+DOCKER = [
+ dict(id='dk1', trilha='docker', nivel=1, min=10, ferramenta='docker', titulo='Imagem e contêiner: o primeiro contêiner no ar',
+  objetivo='Entender a diferença entre imagem e contêiner e subir um site pronto (nginx) numa porta do servidor.',
+  conceito='Imagem é a receita congelada: o programa e tudo de que ele precisa, pronto para copiar. Contêiner é a receita em execução: um programa rodando a partir da imagem. Da mesma imagem saem quantos contêineres você quiser, como vários bolos da mesma receita. As imagens prontas ficam num depósito público, o Docker Hub, e o docker run baixa sozinho na primeira vez. O nginx é um servidor de sites: ótimo para treinar, porque responde no navegador.',
+  passos=[_p('Rode um contêiner que só fala “oi” e se apaga sozinho (--rm):', 'docker run --rm alpine echo oi', 'O Docker baixou a imagem alpine (um Linux mínimo), criou um contêiner, rodou o echo e apagou o contêiner. Tudo em segundos.'),
+          _p('Veja as imagens que já estão no servidor:', 'docker images', 'Cada linha é uma receita guardada. O alpine acabou de chegar; as outras são das ferramentas do homelab.'),
+          _p('Agora um contêiner que fica ligado: o nginx, em segundo plano (-d), com nome (--name) e a porta 18080 do servidor ligada à porta 80 dele (-p):', 'docker run -d --name web1 -p 18080:80 nginx:alpine', '-p 18080:80 quer dizer “quem bater na porta 18080 do servidor cai na porta 80 do contêiner”. Sem -p, o site roda mas ninguém de fora alcança.'),
+          _p('Peça a página do site:', 'curl.exe -s http://localhost:18080', 'Volta o HTML “Welcome to nginx!”. Abra também http://localhost:18080 no navegador do seu PC.'),
+          _p('Veja o contêiner rodando:', 'docker ps --filter name=web1', 'STATUS Up mostra há quanto tempo ele está no ar; PORTS mostra a ligação 18080->80.')],
+  veja='“oi” no primeiro comando, a lista de imagens, o HTML do nginx no curl e a linha do web1 com Up e 0.0.0.0:18080->80/tcp.',
+  erros=['Esquecer o -d: o terminal fica preso mostrando o log do nginx. Ctrl+C para (e o contêiner para junto).', 'Inverter o -p (80:18080): o primeiro número é sempre a porta do servidor, o segundo a do contêiner.', 'Usar um nome que já existe: o Docker recusa (“Conflict”). Escolha outro nome ou apague o antigo.']),
+ dict(id='dk2', trilha='docker', nivel=1, min=10, ferramenta='docker', titulo='Cuidar do contêiner: logs, exec, parar e apagar',
+  objetivo='Ler o log de um contêiner, entrar nele para olhar dentro e controlar o ciclo de vida (parar, ligar, apagar).',
+  conceito='Um contêiner tem vida: é criado, roda, pode ser parado, ligado de novo e apagado. Tudo o que o programa escreve na tela vira o log do contêiner (docker logs). O docker exec roda um comando lá dentro, como abrir uma janela para dentro da caixa. Parar (stop) guarda o contêiner desligado; apagar (rm) joga fora. O que estava só dentro do contêiner some junto, e é por isso que existem volumes (aula 4).',
+  passos=[_p('Gere uma visita e veja o log do web1:', 'curl.exe -s -o nul http://localhost:18080; docker logs web1', 'A última linha é a sua visita: o IP de quem pediu, o GET / e o código 200. É o mesmo tipo de log que o Loki guarda.'),
+          _p('Só as 3 últimas linhas:', 'docker logs --tail 3 web1', '--tail corta o começo. Em contêiner antigo o log é enorme; quase sempre você quer só o fim.'),
+          _p('Entre no contêiner e liste a pasta do site:', 'docker exec web1 ls /usr/share/nginx/html', 'O comando rodou dentro do contêiner, que tem o próprio sistema de arquivos. O index.html está ali.'),
+          _p('Pare, confira e ligue de novo:', 'docker stop web1; docker ps -a --filter name=web1; docker start web1', 'Parado ele aparece como Exited no ps -a (o -a mostra também os parados). O start liga o mesmo contêiner de volta.'),
+          _p('Apague (o -f para e apaga de uma vez):', 'docker rm -f web1', 'Agora ele sumiu de vez. A imagem nginx:alpine continua guardada: dá para criar outro a qualquer hora.')],
+  veja='Linhas de log com GET / 200, a lista com index.html, o web1 como Exited e depois Up, e por fim o nome web1 impresso pelo rm.',
+  erros=['Procurar o contêiner parado com docker ps: sem -a, só aparecem os que estão rodando.', 'Achar que docker rm apaga a imagem: apaga só o contêiner. Imagem se apaga com docker rmi.', 'Rodar docker exec num contêiner parado: ele precisa estar rodando.']),
+ dict(id='dk3', trilha='docker', nivel=1, min=15, ferramenta='docker', titulo='Dockerfile: a sua primeira imagem',
+  objetivo='Escrever um Dockerfile, construir uma imagem sua com docker build e rodar um contêiner a partir dela.',
+  conceito='O Dockerfile é a receita escrita, linha por linha. FROM diz de qual imagem você parte (aqui, o nginx). COPY põe os seus arquivos dentro. O docker build lê a receita e gera a imagem; a tag (-t nome:versão) é a etiqueta para achá-la depois. É assim que todo app vira contêiner, inclusive o Balcão: alguém escreveu um Dockerfile para ele.',
+  passos=[_p('Crie a pasta do curso e entre nela:', f'mkdir {PASTA}\\site -Force; cd {PASTA}\\site', 'Todo o curso acontece nessa pasta. O -Force não reclama se ela já existir.'),
+          _p('Crie a página do seu site:', "'<h1>Meu primeiro site no Docker</h1>' | Set-Content index.html -Encoding utf8", 'Um HTML de uma linha. O Set-Content grava o texto no arquivo.'),
+          _p('Escreva o Dockerfile (o `n é uma quebra de linha no PowerShell):', '"FROM nginx:alpine`nCOPY index.html /usr/share/nginx/html/index.html" | Set-Content Dockerfile', 'Duas linhas: parta do nginx e troque a página padrão pela sua.'),
+          _p('Leia a receita que você escreveu:', 'Get-Content Dockerfile', 'Agora as duas linhas aparecem separadas, como num editor.'),
+          _p('Construa a imagem com o nome meu-site e a versão 1 (o ponto final é “use esta pasta”):', 'docker build -t meu-site:1 .', 'O Docker segue cada linha da receita e termina com “naming to docker.io/library/meu-site:1”.'),
+          _p('Rode e confira:', 'docker run -d --name site -p 18082:80 meu-site:1; curl.exe -s http://localhost:18082', 'Volta o seu <h1>. A imagem é sua: dá para rodar em qualquer máquina com Docker.')],
+  veja='O build terminando sem erro, meu-site com a tag 1 em docker images e o seu <h1> no curl (e no navegador, em :18082).',
+  erros=['Esquecer o ponto no fim do docker build: ele precisa saber em qual pasta está a receita.', 'Rodar o build fora da pasta site: “failed to read dockerfile”.', 'Mudar o index.html e esperar que o contêiner mude sozinho: a imagem é congelada. Precisa de novo build (ou de volume, na aula 4).']),
+ dict(id='dk4', trilha='docker', nivel=2, min=15, ferramenta='docker', titulo='Volumes: o dado que não morre com o contêiner',
+  objetivo='Guardar dados fora do contêiner, com volume e com pasta do servidor, para que sobrevivam quando o contêiner é apagado.',
+  conceito='O contêiner é descartável: apagou, o que estava só dentro dele sumiu. Banco de dados não pode ser assim. Volume é uma gaveta do Docker, fora do contêiner, que você pendura num caminho lá dentro (-v nome:/caminho). Existe também a pasta do servidor pendurada direto (-v C:\\pasta:/caminho): você muda o arquivo no servidor e o contêiner vê na hora, sem build. O mongodb-0 do laboratório usa a mesma ideia, com o disco que o Kubernetes dá a ele.',
+  passos=[_p('Crie um volume:', 'docker volume create dados', 'Uma gaveta vazia, com nome. docker volume ls lista todas.'),
+          _p('Um contêiner escreve um bilhete na gaveta e é apagado logo depois (--rm):', 'docker run --rm -v dados:/dados alpine sh -c "echo guardado > /dados/nota.txt"', 'O contêiner morreu. O bilhete ficou no volume.'),
+          _p('Outro contêiner, novinho, lê a mesma gaveta:', 'docker run --rm -v dados:/dados alpine cat /dados/nota.txt', 'Aparece “guardado”: o dado sobreviveu a um contêiner que nem existe mais.'),
+          _p('Agora pendure a pasta do seu site num nginx:', f'docker run -d --name site-vivo -p 18083:80 -v {PASTA}\\site:/usr/share/nginx/html nginx:alpine', 'O nginx agora serve direto a pasta do servidor, em vez da página de dentro da imagem.'),
+          _p('Mude a página e peça de novo, sem build:', "'<h1>Mudei sem build</h1>' | Set-Content index.html -Encoding utf8; curl.exe -s http://localhost:18083", 'O texto novo aparece na hora. É assim que se desenvolve: muda o arquivo, recarrega.')],
+  veja='“guardado” lido por um contêiner novo, e o “Mudei sem build” saindo na porta 18083.',
+  erros=['Esquecer o -v no segundo contêiner: ele nasce com a pasta /dados vazia.', 'Achar que docker rm apaga o volume: não apaga. Volume se apaga com docker volume rm (ou docker compose down -v).', 'Pendurar a pasta errada: o nginx mostra 403 ou 404 porque não achou index.html.']),
+ dict(id='dk5', trilha='docker', nivel=2, min=15, ferramenta='docker', titulo='Rede: contêineres que se acham pelo nome',
+  objetivo='Criar uma rede do Docker e fazer um contêiner falar com outro pelo nome, sem saber IP.',
+  conceito='Cada contêiner ganha um IP interno que muda toda vez que ele é recriado. Por isso ninguém usa IP: numa rede criada por você, o Docker funciona como lista telefônica e o nome do contêiner vira o endereço. O Redis é um banco de dados em memória, pequeno e rápido, ótimo para testar conversa entre contêineres. No laboratório é igual: a API acha o banco pelo nome (o coredns do Kubernetes faz o papel da lista).',
+  passos=[_p('Crie uma rede:', 'docker network create estudo', 'Uma rede isolada só para os contêineres que você puser nela.'),
+          _p('Suba um Redis nessa rede, com o nome banco:', 'docker run -d --name banco --network estudo redis:alpine', 'Sem -p: ninguém de fora precisa falar com ele, só os vizinhos de rede.'),
+          _p('De outro contêiner, na mesma rede, chame o banco pelo nome:', 'docker run --rm --network estudo redis:alpine redis-cli -h banco ping', 'Volta PONG: o nome “banco” virou endereço dentro da rede.'),
+          _p('Agora fora da rede:', 'docker run --rm redis:alpine redis-cli -h banco ping', 'Erro de nome não encontrado: fora da rede “estudo”, banco não existe.'),
+          _p('Veja quem está na rede:', 'docker network inspect estudo --format "{{range .Containers}}{{.Name}} {{.IPv4Address}}{{end}}"', 'O banco e o IP interno dele. Você nunca precisou digitar esse IP.')],
+  veja='PONG dentro da rede, erro de nome fora dela e o banco listado na rede estudo.',
+  erros=['Esquecer o --network no contêiner que pergunta: ele cai na rede padrão e não acha o nome.', 'Pôr -p em tudo “por garantia”: só precisa de -p quem recebe visita de fora do Docker.', 'Usar o IP do contêiner num arquivo de configuração: muda na próxima vez que ele for recriado.']),
+ dict(id='dk6', trilha='docker', nivel=2, min=15, ferramenta='docker', titulo='Docker Compose: o app inteiro num comando',
+  objetivo='Descrever um app de dois contêineres (site e banco) num arquivo compose.yaml e subir, olhar e derrubar tudo junto.',
+  conceito='Na mão, um app com site, banco, volume e rede vira uma fila de comandos longos. O Compose junta tudo num arquivo (compose.yaml): quais serviços, de qual imagem, quais portas e volumes. docker compose up -d sobe tudo, já numa rede própria em que cada serviço se acha pelo nome; docker compose down derruba. O homelab inteiro (Grafana, Prometheus, Loki...) sobe assim. É o mesmo raciocínio do Kubernetes: você descreve como quer e a ferramenta faz.',
+  passos=[_p('Crie a pasta do app e entre nela:', f'mkdir {PASTA}\\app -Force; cd {PASTA}\\app', 'Cada app com Compose fica na sua pasta; o nome da pasta vira o nome do projeto.'),
+          _p('Escreva o compose.yaml (de novo, `n é quebra de linha):', '"services:`n  site:`n    build: ../site`n    ports: [\'18084:80\']`n  banco:`n    image: redis:alpine`n    volumes: [\'dados:/data\']`nvolumes:`n  dados: {}" | Set-Content compose.yaml', 'Dois serviços: site (construído do seu Dockerfile da aula 3) e banco (Redis com volume).'),
+          _p('Leia o arquivo como ele ficou:', 'Get-Content compose.yaml', 'O recuo (dois espaços) é a gramática do YAML: diz o que pertence a quê.'),
+          _p('Suba o app inteiro:', 'docker compose up -d --build', 'Ele constrói o site, baixa o Redis, cria rede e volume e liga os dois. Um comando.'),
+          _p('Veja os serviços e teste o site e o banco:', 'docker compose ps; curl.exe -s http://localhost:18084; docker compose exec banco redis-cli ping', 'Os dois Up, o seu <h1> na 18084 e PONG do banco.'),
+          _p('Derrube tudo:', 'docker compose down', 'Contêineres e rede somem. O volume dados fica (para apagar junto: down -v).')],
+  veja='Os dois serviços Up no compose ps, o seu site na 18084, PONG do banco e, no fim, tudo removido pelo down.',
+  erros=['Usar Tab no YAML: só espaços. Tab dá erro de leitura.', 'Rodar docker compose fora da pasta do compose.yaml: “no configuration file provided”.', 'Esperar que down apague os dados: sem -v, o volume continua.']),
+ dict(id='dk7', trilha='docker', nivel=2, min=20, ferramenta='kubernetes', titulo='A ponte: a sua imagem rodando no Kubernetes',
+  objetivo='Pegar a imagem meu-site que você construiu e colocá-la para rodar no Kubernetes, com réplicas, porta e autocura.',
+  conceito='O Docker roda um contêiner e para por aí. O Kubernetes recebe a mesma imagem e passa a cuidar dela: quantas cópias, porta fixa, religar o que cair, trocar de versão sem parar. Aqui o Kubernetes enxerga as imagens do Docker do servidor, então a sua meu-site:1 já está disponível. Deployment é a ordem “quero N cópias desta imagem”; Service é o endereço fixo para chegar nelas (NodePort abre uma porta alta no servidor, como a 30502 do Balcão).',
+  passos=[_p('Crie uma pasta (namespace) só sua, separada do laboratório:', 'kubectl create namespace estudo', 'Assim nada do que você fizer encosta no Balcão Lab.'),
+          _p('Peça ao Kubernetes um Deployment com a sua imagem:', 'kubectl -n estudo create deployment meu-site --image=meu-site:1', 'É a ordem “quero o meu-site rodando”. Ele cria o pod sozinho.'),
+          _p('Abra uma porta para chegar nele e descubra qual saiu:', 'kubectl -n estudo expose deployment meu-site --type=NodePort --port=80; kubectl -n estudo get svc meu-site', 'Na coluna PORT(S) aparece algo como 80:31234/TCP. O número depois dos dois-pontos é a porta no servidor.'),
+          _p('Peça o site por essa porta (troque 31234 pelo número que apareceu):', 'curl.exe -s http://localhost:31234', 'O seu <h1>, agora servido pelo Kubernetes.'),
+          _p('Peça 3 cópias e veja-as nascer:', 'kubectl -n estudo scale deployment meu-site --replicas=3; kubectl -n estudo get pods', 'Três pods meu-site. O Service divide as visitas entre eles.'),
+          _p('Apague um pod (troque pelo nome de um da lista) e olhe de novo:', 'kubectl -n estudo delete pod meu-site-xxxxx; kubectl -n estudo get pods', 'Continuam 3: um deles tem poucos segundos de vida. Foi o Kubernetes repondo o que você derrubou.')],
+  veja='Um pod meu-site Running, o seu <h1> na NodePort, três pods depois do scale e de novo três depois de apagar um.',
+  erros=['Usar a tag latest (ou nenhuma): o Kubernetes tenta baixar da internet e dá ErrImagePull. Use sempre uma versão (meu-site:1).', 'Esquecer o -n estudo: os comandos vão para o namespace default e você não acha nada.', 'Achar que delete pod diminui as cópias: para isso é scale. Apagar pod só faz o Kubernetes repor.']),
+]
+
+AULAS_DOCKER = {
+'dk1': ('Você rodou docker run três vezes com a mesma imagem nginx:alpine. O que existe agora?', [
+    ('Uma imagem e três contêineres.', 1, 'Isso. A imagem é a receita; cada docker run cria um contêiner novo a partir dela.'),
+    ('Três imagens e três contêineres.', 0, 'A imagem foi baixada uma vez só e é reaproveitada.'),
+    ('Uma imagem e um contêiner, que reiniciou três vezes.', 0, 'Cada docker run cria um contêiner novo, com nome e vida próprios.'),
+], ['Imagem é a receita congelada; contêiner é a receita rodando.', 'docker run -d --name x -p servidor:contêiner imagem sobe em segundo plano com porta.',
+    'docker ps lista os contêineres rodando; docker images, as imagens guardadas.']),
+'dk2': ('O contêiner do site está dando erro. Qual o primeiro comando para entender o que houve?', [
+    ('docker logs --tail 50 site: o fim do que o programa escreveu.', 1, 'Isso. O log costuma dizer o erro com todas as letras.'),
+    ('docker rm -f site: apagar e criar de novo.', 0, 'Apagar antes de olhar joga fora a pista. Primeiro o log.'),
+    ('docker images: ver se a imagem existe.', 0, 'Se o contêiner rodou, a imagem existe. O que ele fez está no log.'),
+], ['docker logs mostra tudo o que o programa escreveu; --tail corta o começo.', 'docker exec roda um comando dentro de um contêiner que está rodando.',
+    'stop desliga, start liga de novo, rm apaga o contêiner (a imagem fica).']),
+'dk3': ('Você mudou o index.html e rodou de novo o contêiner antigo, mas a página não mudou. Por quê?', [
+    ('A imagem é congelada: precisa de um novo docker build para a mudança entrar.', 1, 'Isso. O COPY acontece no build; o contêiner só repete o que a imagem tem.'),
+    ('O navegador guardou a página antiga.', 0, 'Pode acontecer, mas o curl também mostraria a versão antiga: o problema é a imagem.'),
+    ('O nginx só lê arquivos ao ligar o servidor.', 0, 'O arquivo novo nem está dentro do contêiner: ficou na pasta do servidor.'),
+], ['Dockerfile é a receita: FROM (de onde parte) e COPY (o que entra).', 'docker build -t nome:versão . constrói a imagem a partir da pasta atual.',
+    'Mudou o código, precisa de novo build e, de preferência, de uma versão nova na tag.']),
+'dk4': ('Por que o banco de dados num contêiner precisa de volume?', [
+    ('Porque, sem volume, apagar ou recriar o contêiner apaga os dados junto.', 1, 'Isso. O volume vive fora do contêiner e sobrevive a ele.'),
+    ('Porque o volume deixa o banco mais rápido.', 0, 'Velocidade não é o motivo: o motivo é não perder dado.'),
+    ('Porque sem volume o banco não liga.', 0, 'Liga sim, e funciona, até o dia em que o contêiner for recriado.'),
+], ['Contêiner é descartável; o que está só dentro dele morre junto.', 'Volume (-v nome:/caminho) é uma gaveta do Docker que sobrevive ao contêiner.',
+    'Pasta do servidor (-v C:\\pasta:/caminho) deixa mudar arquivo sem build.']),
+'dk5': ('Na rede estudo, a API precisa falar com o Redis. O que ela usa como endereço?', [
+    ('O nome do contêiner (banco), que o Docker resolve dentro da rede.', 1, 'Isso. Nome fica; IP muda a cada recriação.'),
+    ('O IP interno que aparece no docker network inspect.', 0, 'Funciona hoje e quebra quando o contêiner for recriado.'),
+    ('localhost, porque estão na mesma máquina.', 0, 'Dentro de um contêiner, localhost é o próprio contêiner, não o vizinho.'),
+], ['docker network create cria uma rede em que o nome do contêiner vira endereço.', 'Quem fala só com vizinhos não precisa de -p.',
+    'Dentro de um contêiner, localhost é ele mesmo.']),
+'dk6': ('Qual a vantagem do Compose sobre vários docker run?', [
+    ('O app inteiro fica descrito num arquivo e sobe ou desce com um comando, igual toda vez.', 1, 'Isso. O arquivo vira a documentação e a receita do app.'),
+    ('Os contêineres ficam mais leves.', 0, 'São os mesmos contêineres; o Compose só organiza.'),
+    ('O Compose dispensa imagens.', 0, 'Ele usa imagens, e pode construir as suas (build).'),
+], ['compose.yaml descreve serviços, portas, volumes e redes.', 'docker compose up -d sobe; ps mostra; exec entra; down derruba (-v apaga volumes).',
+    'Os serviços de um Compose se acham pelo nome, como na rede da aula 5.']),
+'dk7': ('Você apagou um pod do meu-site, que tinha 3 réplicas. O que acontece?', [
+    ('O Kubernetes cria outro, porque o Deployment pede 3 cópias.', 1, 'Isso. É a diferença para o Docker: alguém cuida do número pedido.'),
+    ('Ficam 2 cópias até você criar outra na mão.', 0, 'Isso aconteceria no Docker puro. O Deployment repõe sozinho.'),
+    ('O Deployment inteiro é apagado.', 0, 'Apagar um pod não mexe na ordem (o Deployment).'),
+], ['O Kubernetes roda a mesma imagem do Docker e passa a cuidar dela.', 'Deployment: quantas cópias e de qual imagem. Service NodePort: a porta para chegar nelas.',
+    'Use sempre uma versão na imagem (meu-site:1), nunca latest, para imagem local.']),
+}
+
+NS_EST = r'-n\s*estudo|--namespace[= ]estudo'
+
+DESAFIOS_DOCKER = {
+'dk1': ('rx', 'Suba outro nginx em segundo plano, com o nome web2, atendendo na porta 18081 do servidor.', _rx(r'docker\s+run', r'\s-d\b|--detach', r'web2', r'18081:80'),
+       'docker run -d --name web2 -p 18081:80 nginx:alpine', 'Mesma imagem, outro contêiner: o nome e a porta do servidor têm que ser diferentes do web1.'),
+'dk2': ('rx', 'Mostre só as 5 últimas linhas do log do contêiner web2.', _rx(r'docker\s+logs', r'--tail[= ]5\b|-n\s*5\b', r'web2'),
+       'docker logs --tail 5 web2', '--tail N mostra só o fim do log; é o primeiro passo de qualquer investigação.'),
+'dk3': ('rx', 'Mude o index.html e construa a versão 2 da sua imagem (meu-site:2).', _rx(r'docker\s+build', r'meu-site:2'),
+       'docker build -t meu-site:2 .', 'Versão nova, tag nova: a 1 continua guardada e dá para voltar a ela.'),
+'dk4': ('rx', 'Com um contêiner novo e descartável, liste o que tem dentro do volume dados.', _rx(r'docker\s+run', r'dados:/', r'\bls\b'),
+       'docker run --rm -v dados:/dados alpine ls /dados', 'O volume é pendurado em qualquer contêiner novo; o nota.txt continua lá.'),
+'dk5': ('rx', 'Pelo redis-cli, guarde no banco a chave curso com o valor docker (de um contêiner na rede estudo).', _rx(r'docker\s+run', r'--network[= ]estudo', r'redis-cli', r'-h\s+banco', r'\bset\s+curso\b'),
+       'docker run --rm --network estudo redis:alpine redis-cli -h banco set curso docker', 'Mesmo caminho do ping: rede estudo e o nome banco como endereço. O Redis responde OK.'),
+'dk6': ('rx', 'Na pasta do app, derrube o Compose apagando também o volume de dados.', _rx(r'docker\s+compose', r'\bdown\b', r'\s-v\b|--volumes'),
+       'docker compose down -v', 'O -v leva os volumes junto. Sem ele, os dados ficam para a próxima subida.'),
+'dk7': ('rx', 'Troque o meu-site do Kubernetes para a versão 2 da sua imagem, sem apagar nada.', _rx(r'kubectl', NS_EST, r'set\s+image', r'meu-site:2'),
+       'kubectl -n estudo set image deployment/meu-site meu-site=meu-site:2', 'O set image dispara um rollout: os pods são trocados um a um, sem tirar o site do ar.'),
+}

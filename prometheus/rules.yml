@@ -1,0 +1,103 @@
+groups:
+- name: balcao-lab
+  rules:
+  - alert: BalcaoLatenciaAlta
+    expr: histogram_quantile(0.95, sum by (le)(rate(balcao_http_request_duration_seconds_bucket[2m]))) > 1
+    for: 2m
+    labels: {severity: warning, app: balcao}
+    annotations:
+      summary: "Balcão: latência p95 acima de 1 s"
+      description: "p95 atual {{ $value | humanizeDuration }}, medido na borda."
+  - alert: BalcaoLatenciaCritica
+    expr: histogram_quantile(0.95, sum by (le)(rate(balcao_http_request_duration_seconds_bucket[2m]))) > 3
+    for: 1m
+    labels: {severity: critical, app: balcao}
+    annotations: {summary: "Balcão: latência p95 acima de 3 s", description: "O app está praticamente parado para quem usa."}
+  - alert: BalcaoErros5xx
+    expr: 100*sum(rate(balcao_http_requests_total{status=~"5.."}[2m]))/sum(rate(balcao_http_requests_total[2m])) > 5
+    for: 1m
+    labels: {severity: critical, app: balcao}
+    annotations: {summary: "Balcão: mais de 5% de erros 5xx", description: "Taxa de erro atual {{ $value | printf \"%.1f\" }}%."}
+  - alert: BalcaoSemReplicaPronta
+    expr: kube_deployment_status_replicas_available{namespace="balcao",deployment="balcao-api"} == 0
+    for: 1m
+    labels: {severity: critical, app: balcao}
+    annotations: {summary: "Balcão: nenhuma réplica da API pronta", description: "A borda não tem para onde mandar as requisições: todo mundo recebe 503."}
+  - alert: BalcaoSemTrafego
+    expr: sum(rate(balcao_http_requests_total[5m])) == 0
+    for: 5m
+    labels: {severity: info, app: balcao}
+    annotations: {summary: "Balcão sem requisições há 5 minutos", description: "Carga parada ou borda fora."}
+  - alert: K8sContainerTravado
+    expr: kube_pod_container_status_waiting_reason{reason=~"ImagePullBackOff|ErrImagePull|CrashLoopBackOff|CreateContainerConfigError"} == 1
+    for: 1m
+    labels: {severity: warning}
+    annotations: {summary: "Kubernetes: contêiner {{ $labels.namespace }}/{{ $labels.pod }} travado em {{ $labels.reason }}", description: "O pod não consegue rodar. Veja kubectl describe pod e os eventos."}
+- name: disponibilidade
+  rules:
+  - alert: ServicoForaDoAr
+    expr: probe_success{job="hub-services"} == 0
+    for: 1m
+    labels: {severity: critical}
+    annotations: {summary: "Serviço {{ $labels.svc }} fora do ar", description: "A sonda HTTP de {{ $labels.instance }} falha há mais de 1 minuto."}
+  - alert: AlvoPrometheusFora
+    expr: up == 0
+    for: 3m
+    labels: {severity: warning}
+    annotations: {summary: "Alvo {{ $labels.job }} sem coleta", description: "{{ $labels.instance }} não responde ao Prometheus."}
+  - alert: BalcaoMinIOForaDoAr
+    expr: up{job="k8s-balcao-minio"} == 0
+    for: 1m
+    labels: {severity: critical, app: balcao}
+    annotations: {summary: "MinIO do Balcão fora do ar", description: "O /health da API continua dizendo ok mesmo assim; por isso a sonda é direta."}
+  - alert: BalcaoMongoForaDoAr
+    expr: mongodb_up == 0
+    for: 1m
+    labels: {severity: critical, app: balcao}
+    annotations: {summary: "MongoDB fora do ar ({{ $labels.job }})", description: "Banco do Balcão ou do Kubernetes sem resposta."}
+- name: recursos
+  rules:
+  - alert: WindowsCPUAlta
+    expr: 100*(1-avg(rate(windows_cpu_time_seconds_total{mode="idle"}[3m]))) > 90
+    for: 10m
+    labels: {severity: warning, host: windows}
+    annotations: {summary: "Servidor Windows com CPU acima de 90%", description: "CPU em {{ $value | printf \"%.0f\" }}% há mais de 10 minutos."}
+  - alert: WindowsMemoriaAlta
+    expr: 100*(windows_memory_physical_total_bytes-windows_memory_available_bytes)/windows_memory_physical_total_bytes > 90
+    for: 5m
+    labels: {severity: warning, host: windows}
+    annotations: {summary: "Servidor Windows com memória acima de 90%", description: "Uso em {{ $value | printf \"%.0f\" }}%."}
+  - alert: WindowsDiscoCheio
+    expr: 100*(1-windows_logical_disk_free_bytes{volume="C:"}/windows_logical_disk_size_bytes{volume="C:"}) > 85
+    for: 10m
+    labels: {severity: warning, host: windows}
+    annotations: {summary: "Disco C: acima de 85%", description: "Uso em {{ $value | printf \"%.0f\" }}%."}
+  - alert: DockerVMMemoriaAlta
+    expr: 100*sum(container_memory_working_set_bytes{job="cadvisor",id="/"})/sum(machine_memory_bytes{job="cadvisor"}) > 90
+    for: 5m
+    labels: {severity: warning}
+    annotations: {summary: "VM do Docker com memória acima de 90%", description: "Risco de swap e lentidão geral (limite do WSL: 10 GB)."}
+- name: kubernetes
+  rules:
+  - alert: K8sPodNaoPronto
+    # pod de Job que terminou (Succeeded) não fica "pronto" nunca, e está certo: só conta pod que deveria estar rodando
+    expr: kube_pod_status_ready{condition="false"} == 1 unless on (namespace, pod) kube_pod_status_phase{phase="Succeeded"} == 1
+    for: 3m
+    labels: {severity: warning, env: k8s}
+    annotations: {summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} não está pronto", description: "Veja `kubectl describe pod` e os eventos do namespace."}
+  - alert: K8sPodReiniciando
+    expr: increase(kube_pod_container_status_restarts_total[15m]) > 0
+    labels: {severity: warning, env: k8s}
+    annotations: {summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} reiniciou", description: "{{ $labels.container }} reiniciou nos últimos 15 minutos."}
+- name: logs
+  rules:
+  - alert: LogsColetaParada
+    expr: up{job=~"loki|alloy"} == 0
+    for: 5m
+    labels: {severity: warning, app: logs}
+    annotations: {summary: "Logs: {{ $labels.job }} fora do ar", description: "Sem ele os logs param de chegar no Loki (Grafana > Explore fica vazio)."}
+  - alert: LogsSemEntrada
+    expr: sum(rate(loki_distributor_lines_received_total[10m])) == 0
+    for: 10m
+    labels: {severity: warning, app: logs}
+    annotations: {summary: "Logs: o Loki não recebe nenhuma linha há 10 min", description: "Veja o Alloy em http://localhost:12345 (componente vermelho) e o logs-proxy."}

@@ -1,0 +1,74 @@
+// Alloy: lê o log de cada contêiner (Docker e pods do Kubernetes, que no Docker Desktop também são contêineres)
+// e manda para o Loki. Fala com o Docker só pelo logs-proxy, que é somente leitura.
+logging {
+  level = "warn"
+}
+
+discovery.docker "conteineres" {
+  host             = "tcp://logs-proxy:2375"
+  refresh_interval = "30s"
+}
+
+discovery.relabel "rotulos" {
+  targets = []
+
+  // pausa dos pods do Kubernetes não escreve log: ignorar
+  rule {
+    source_labels = ["__meta_docker_container_label_io_kubernetes_docker_type"]
+    regex         = "podsandbox"
+    action        = "drop"
+  }
+  // contêiner de pod já chega pelo discovery.kubernetes: não ler duas vezes pelo Docker (16/12)
+  rule {
+    source_labels = ["__meta_docker_container_label_io_kubernetes_pod_namespace"]
+    regex         = ".+"
+    action        = "drop"
+  }
+  rule {
+    target_label = "job"
+    replacement  = "docker"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    target_label  = "project"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+  // pods do Kubernetes vêm pela API (abaixo), não por aqui: evita linha duplicada
+  rule {
+    source_labels = ["__meta_docker_container_label_io_kubernetes_pod_namespace"]
+    regex         = ".+"
+    action        = "drop"
+  }
+}
+
+loki.source.docker "conteineres" {
+  host             = "tcp://logs-proxy:2375"
+  targets          = discovery.docker.conteineres.targets
+  relabel_rules    = discovery.relabel.rotulos.rules
+  refresh_interval = "30s"
+  forward_to       = [loki.process.limpa.receiver]
+}
+
+// ---- Kubernetes: ver kubernetes.alloy (criado pelo subir.ps1 a partir de kubernetes.alloy.modelo)
+
+loki.process "limpa" {
+  // linha vazia não ajuda ninguém
+  stage.drop {
+    expression = "^\\s*$"
+  }
+  forward_to = [loki.write.loki.receiver]
+}
+
+loki.write "loki" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

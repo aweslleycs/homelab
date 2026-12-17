@@ -1,0 +1,15 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>ERP Demo</title>
+<style>body{font-family:system-ui;margin:0;background:#0f172a;color:#e2e8f0}header{padding:16px 28px;background:#1e293b;font-size:20px;font-weight:600}
+main{padding:24px 28px;max-width:960px}.card{background:#1e293b;border-radius:10px;padding:16px;margin-bottom:16px}button{background:#334155;color:#e2e8f0;border:0;border-radius:8px;padding:10px 14px;margin:4px;cursor:pointer}
+button:hover{background:#475569}.on{background:#b91c1c}small{color:#94a3b8}pre{background:#0b1220;padding:10px;border-radius:8px;overflow:auto}</style></head><body>
+<header>ERP Demo - Gestão Comercial</header><main>
+<div class="card"><b>Consultas</b><br><button onclick="go('/api/produtos')">Produtos</button><button onclick="go('/api/clientes/42/pedidos')">Pedidos do cliente 42</button><button onclick="go('/api/relatorios/vendas')">Relatório de vendas (pesado)</button><button onclick="post('/api/pedidos')">Novo pedido</button><pre id="out">…</pre></div>
+<div class="card"><b>Simulação de incidentes</b> <small>(para treinar o diagnóstico no monitoramento)</small><br>
+<button id="slowdb" onclick="chaos('slowdb')">Banco lento</button><button id="errors" onclick="chaos('errors')">Erros 500</button>
+<button id="lock" onclick="chaos('lock',90)">Bloqueio no banco (lock)</button><button id="stress" onclick="chaos('stress',90)">Estresse de CPU/memória</button><br><small>Cada incidente se desliga sozinho em ~2 min.</small></div></main>
+<script>
+async function go(u){o(await (await fetch(u)).text())}async function post(u){o(await (await fetch(u,{method:'POST'})).text())}
+function o(t){document.getElementById('out').textContent=t.slice(0,1500)}
+async function chaos(m,s=120){await fetch('/api/admin/chaos/'+m+'?secs='+s,{method:'POST'});refresh()}
+async function refresh(){const s=await (await fetch('/api/admin/chaos')).json();for(const k in s){const b=document.getElementById(k);if(b)b.className=s[k]?'on':''}}
+setInterval(refresh,3000);refresh();</script></body></html>

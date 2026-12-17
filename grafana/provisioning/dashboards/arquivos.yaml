@@ -1,0 +1,12 @@
+apiVersion: 1
+providers:
+  - name: lab
+    folder: Laboratório
+    type: file
+    allowUiUpdates: true
+    options: {path: /var/lib/grafana/dashboards/lab}
+  - name: zabbix
+    folder: Zabbix (perfil zabbix)
+    type: file
+    allowUiUpdates: true
+    options: {path: /var/lib/grafana/dashboards/zabbix}

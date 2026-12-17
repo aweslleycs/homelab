@@ -1,0 +1,34 @@
+# t4 · O mesmo site no Kubernetes
+# O namespace tf-lab JÁ existe (com cota pequena). Aqui você só o LÊ, com um data source.
+# Complete os TODO, depois: terraform init, plan, apply. Confira em http://localhost:30095
+
+terraform {
+  required_version = ">= 1.6"
+  required_providers {
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = "~> 3.6"
+    }
+  }
+}
+
+provider "kubernetes" {
+  config_path    = "~/.kube/config"
+  config_context = "docker-desktop"
+}
+
+# Data source: lê algo que já existe, sem gerenciar.
+data "kubernetes_namespace_v1" "lab" {
+  metadata {
+    name = "tf-lab"
+  }
+}
+
+# TODO 1: resource "kubernetes_deployment_v1" "web"
+#   metadata: name = "tf-web", namespace = data.kubernetes_namespace_v1.lab.metadata[0].name, labels = { app = "tf-web" }
+#   spec: replicas = 1, selector { match_labels = { app = "tf-web" } }
+#   template: labels iguais; um container "web" com image = "nginx:alpine", port { container_port = 80 }
+#   e resources { limits = { cpu = "50m", memory = "32Mi" } requests = { cpu = "10m", memory = "16Mi" } }
+
+# TODO 2: resource "kubernetes_service_v1" "web"
+#   type = "NodePort", selector = { app = "tf-web" }, port { port = 80, target_port = 80, node_port = 30095 }

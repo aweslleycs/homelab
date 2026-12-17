@@ -1,0 +1,201 @@
+# Homelab SRE — pilha principal (métricas, logs, painéis).
+# Suba com o subir.ps1 (Windows) ou subir.sh (Linux/macOS): ele cria o .env, os tokens e liga o resto na ordem.
+# Perfis opcionais:  --profile zabbix  (Zabbix 8 + Postgres)   --profile portainer  (Portainer)
+# O nome do projeto fica "homelab-cockpit": as aulas citam os contêineres por esse nome (ex.: homelab-cockpit-grafana-1).
+name: homelab-cockpit
+
+services:
+  # ---------------- Métricas ----------------
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=30d
+      - --storage.tsdb.retention.size=2GB
+      - --web.enable-lifecycle          # permite POST /-/reload depois de mudar as regras
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prom-data:/prometheus
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["9090:9090"]
+    mem_limit: 512m
+
+  blackbox:
+    image: prom/blackbox-exporter:v0.27.0
+    restart: unless-stopped
+    command: ["--config.file=/etc/blackbox/blackbox.yml"]
+    volumes: ["./prometheus/blackbox.yml:/etc/blackbox/blackbox.yml:ro"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    mem_limit: 48m
+
+  # métricas dos contêineres
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    restart: unless-stopped
+    privileged: true
+    command:
+      - --housekeeping_interval=30s
+      - --docker_only=true
+      - --store_container_labels=false
+      - --disable_metrics=percpu,sched,tcp,udp,advtcp,hugetlb,referenced_memory,cpu_topology,resctrl
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    ports: ["8081:8080"]
+    mem_limit: 256m
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+      GF_PLUGINS_PREINSTALL_SYNC: alexanderzobnin-zabbix-app   # baixado na primeira subida (precisa de internet)
+      ZBX_API_PASSWORD: ${ZBX_API_PASSWORD}
+      GF_USERS_DEFAULT_THEME: dark
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      # apps de fábrica sem uso aqui: não carregar (economiza memória e CPU)
+      GF_PLUGINS_DISABLE_PLUGINS: "grafana-advisor-app,grafana-assistantonboarding-app,grafana-exploretraces-app,grafana-lokiexplore-app,grafana-pyroscope-app"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./plugins:/var/lib/grafana/plugins
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+    mem_limit: 1g
+
+  # ---------------- Logs: o Loki guarda, o Alloy coleta ----------------
+  loki:
+    image: grafana/loki:3.7.11
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/loki.yaml"]
+    volumes:
+      - ./loki/loki.yaml:/etc/loki/loki.yaml:ro
+      - loki-data:/loki
+    mem_limit: 384m
+
+  alloy:
+    image: grafana/alloy:v1.23.0
+    restart: unless-stopped
+    command: ["run", "--server.http.listen-addr=0.0.0.0:12345", "--storage.path=/var/lib/alloy/data", "--disable-reporting", "/etc/alloy"]   # a pasta: config.alloy + kubernetes.alloy (se existir)
+    volumes:
+      - ./alloy:/etc/alloy:ro     # pasta inteira: editar config.alloy e dar POST /-/reload funciona (k8s/ = token da conta monitoring/alloy)
+      - alloy-data:/var/lib/alloy/data
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["12345:12345"]
+    networks: [default, logs-priv]
+    depends_on: [loki, logs-proxy]
+    mem_limit: 192m
+
+  # Docker só leitura para o Alloy: listar contêineres e redes, ler logs. Nada de criar, parar ou exec.
+  logs-proxy:
+    image: lscr.io/linuxserver/socket-proxy:3.4.9
+    restart: unless-stopped
+    environment: [CONTAINERS=1, NETWORKS=1, ALLOW_LOGS=1, POST=0, ALLOW_START=0, ALLOW_STOP=0, ALLOW_RESTARTS=0, IMAGES=0, VOLUMES=0, EXEC=0, INFO=0, EVENTS=0]
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
+    read_only: true
+    tmpfs: [/run]
+    networks: [logs-priv]
+    mem_limit: 32m
+
+  # Material do exercício l5 (cortar ruído no Alloy): imita o healthcheck de um MongoDB que abre e fecha conexão a cada 5 s.
+  ruido-mongodb:
+    image: busybox:1.37
+    container_name: ruido-mongodb
+    restart: unless-stopped
+    command:
+      - sh
+      - -c
+      - |
+        n=0
+        while true; do
+          n=$$((n+1)); t=$$(date -u +%Y-%m-%dT%H:%M:%S.000+00:00)
+          echo "{\"t\":{\"\$$date\":\"$$t\"},\"s\":\"I\",\"c\":\"NETWORK\",\"id\":22943,\"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"127.0.0.1:$$((40000+n%20000))\",\"connectionCount\":3}}"
+          echo "{\"t\":{\"\$$date\":\"$$t\"},\"s\":\"I\",\"c\":\"NETWORK\",\"id\":22944,\"ctx\":\"conn$$n\",\"msg\":\"Connection ended\",\"attr\":{\"remote\":\"127.0.0.1:$$((40000+n%20000))\",\"connectionCount\":2}}"
+          if [ $$((n%60)) -eq 0 ]; then echo "{\"t\":{\"\$$date\":\"$$t\"},\"s\":\"I\",\"c\":\"STORAGE\",\"id\":22430,\"ctx\":\"Checkpointer\",\"msg\":\"WiredTiger message\",\"attr\":{\"message\":\"checkpoint\"}}"; fi
+          sleep 5
+        done
+    mem_limit: 16m
+
+  # ---------------- Zabbix (opcional: --profile zabbix) ----------------
+  postgres:
+    profiles: [zabbix]
+    image: postgres:16-alpine
+    restart: unless-stopped
+    command: >
+      postgres -c shared_buffers=256MB -c effective_cache_size=768MB -c work_mem=16MB
+      -c max_connections=100 -c wal_compression=on -c synchronous_commit=off
+    environment: {POSTGRES_USER: zabbix, POSTGRES_PASSWORD: "${DB_PASSWORD}", POSTGRES_DB: zabbix}
+    volumes: [pg-data:/var/lib/postgresql/data]
+    shm_size: 256mb
+    mem_limit: 1g
+
+  zabbix-server:
+    profiles: [zabbix]
+    image: zabbix/zabbix-server-pgsql:alpine-8.0.0
+    restart: unless-stopped
+    depends_on: [postgres]
+    environment:
+      DB_SERVER_HOST: postgres
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: zabbix
+      ZBX_CACHESIZE: 64M
+      ZBX_VALUECACHESIZE: 32M
+      ZBX_STARTPOLLERS: "5"
+    ports: ["10051:10051"]
+    mem_limit: 768m
+
+  zabbix-web:
+    profiles: [zabbix]
+    image: zabbix/zabbix-web-nginx-pgsql:alpine-8.0.0
+    restart: unless-stopped
+    depends_on: [postgres, zabbix-server]
+    environment:
+      ZBX_SERVER_HOST: zabbix-server
+      DB_SERVER_HOST: postgres
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: zabbix
+      PHP_TZ: ${TZ:-America/Sao_Paulo}
+      PHP_MEMORY_LIMIT: 256M
+    ports: ["8080:8080"]
+    mem_limit: 512m
+
+  # agente da própria máquina (host "homelab" no Zabbix)
+  zabbix-agent:
+    profiles: [zabbix]
+    image: zabbix/zabbix-agent2:alpine-8.0.0
+    restart: unless-stopped
+    depends_on: [zabbix-server]
+    user: root
+    environment: {ZBX_HOSTNAME: homelab, ZBX_SERVER_HOST: zabbix-server, ZBX_TIMEOUT: "30"}
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
+    mem_limit: 192m
+
+  # ---------------- Portainer (opcional: --profile portainer) ----------------
+  portainer:
+    profiles: [portainer]
+    image: portainer/portainer-ce:2.33.1
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer-data:/data
+    ports: ["9000:9000", "9443:9443"]
+    mem_limit: 256m
+
+volumes:
+  prom-data:
+  grafana-data:
+  loki-data:
+  alloy-data:
+  pg-data:
+  portainer-data:
+
+networks:
+  logs-priv: {internal: true}   # só alloy <-> logs-proxy

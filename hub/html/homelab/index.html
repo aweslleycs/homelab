@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homelab · console</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23f2f2ef%22/%3E%3Cpath%20fill%3D%22%230c0c0d%22%20fill-rule%3D%22evenodd%22%20d%3D%22M14.62%2062.08%20L24.91%2073.61%20L50.31%2099.88%20L75.46%2073.11%20L85.63%2061.59%20L58.98%2061.46%20L58.74%2061.09%20L60.10%2056.38%20L51.80%2047.96%20L51.80%2068.03%20L71.00%2068.28%20L65.18%2074.47%20L51.80%2074.60%20L51.80%2081.41%20L58.49%2081.66%20L50.19%2090.58%20L41.76%2081.91%20L48.20%2081.66%20L48.08%2074.47%20L34.57%2074.23%20L23.30%2062.08%20L28.00%2057.00%20L32.22%2062.08%20L47.96%2061.83%20L47.71%2047.96%20L39.03%2057.00%20L36.43%2057.00%20L27.88%2047.34%20Z%20M6.32%2052.17%20L10.78%2057.50%20L25.28%2040.27%20L37.05%2054.89%20L49.94%2038.29%20L62.83%2054.89%20L74.60%2040.27%20L83.15%2050.31%20L69.64%2050.43%20L64.56%2056.63%20L89.71%2056.88%20L93.56%2052.29%20L86.99%2044.11%20L74.60%2029.99%20L62.83%2044.11%20L49.69%2027.39%20L37.05%2043.99%20L25.03%2029.99%20Z%20M72.49%2028.50%20L50.06%200.00%20L27.26%2028.25%20L32.09%2034.82%20L38.66%2026.27%20L61.09%2026.27%20L67.66%2034.82%20Z%20M42.38%2021.19%20L49.94%2011.28%20L57.62%2021.19%20Z%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<style>html,body{margin:0;background:#f2f2ef}html.escuro,html.escuro body{background:#0d0d0f}</style>
+<script>try{if(localStorage.getItem('hl-tema')==='escuro')document.documentElement.classList.add('escuro')}catch(_){}</script>
+</head>
+<body>
+<script type="module">
+import { abreConsole } from './console.js';
+const noHub = location.port === '8090';
+const abre = () => abreConsole({ voltar: noHub ? 'Esc · sair' : null, aoFechar: () => { if (noHub) location.reload(); else location.href = '/#laboratorio'; } });
+abre();
+</script>
+</body>
+</html>

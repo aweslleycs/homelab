@@ -1,0 +1,48 @@
+# Hub: página inicial (:8090), console do homelab com os cursos (/homelab/) e a atlas-api (incidentes, perfil, notícias).
+# Depende da rede da pilha principal (suba o docker-compose.yml da raiz antes).
+name: homelab-hub
+networks:
+  cockpit: {name: homelab-cockpit_default, external: true}
+  atlas-priv: {internal: true}           # só atlas-api <-> docker-proxy; nenhum outro contêiner alcança o proxy
+services:
+  hub:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports: ["8090:80"]
+    environment:
+      TERM_CHAVE: ${TERM_CHAVE}           # liga o nginx ao terminal do console (terminal/terminal.py), vem do .env da raiz
+      NGINX_ENVSUBST_FILTER: TERM_CHAVE   # o modelo só troca esta variável
+    volumes:
+      - ./nginx.conf:/etc/nginx/templates/default.conf.template:ro
+      - ./html:/usr/share/nginx/html:ro
+      - ./.htpasswd:/etc/nginx/.htpasswd:ro   # usuário e senha do console (criado pelo subir.ps1)
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    networks: [cockpit]
+    mem_limit: 48m
+
+  # Atlas: notícias, incidentes de treino, perfil (XP) e, se houver chave, o Claude.
+  # Kubernetes: conta de serviço "atlas" (só o namespace balcao; ver k8s/atlas/rbac.yaml).
+  # Docker: só pelo docker-proxy abaixo (listar, ligar e parar contêineres; nada de criar, apagar ou exec).
+  atlas-api:
+    build: ./atlas-api
+    image: homelab-atlas-api
+    restart: unless-stopped
+    env_file: [./atlas-api/.env]          # ANTHROPIC_API_KEY=... (vazio = Atlas sem IA, tudo funciona igual)
+    environment:
+      - K8S_API=https://kubernetes.docker.internal:6443
+      - DOCKER_API=http://docker-proxy:2375
+    volumes:
+      - ./atlas-api/dados:/data
+      - ./atlas-api/k8s:/k8s:ro            # token + ca.crt da conta "atlas" (criados pelo subir.ps1)
+    networks: [cockpit, atlas-priv]
+    mem_limit: 160m
+
+  docker-proxy:
+    image: lscr.io/linuxserver/socket-proxy:3.4.9
+    restart: unless-stopped
+    environment: [CONTAINERS=1, ALLOW_START=1, ALLOW_STOP=1, POST=0, IMAGES=0, NETWORKS=0, VOLUMES=0, EXEC=0, INFO=0]
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
+    read_only: true
+    tmpfs: [/run]
+    networks: [atlas-priv]
+    mem_limit: 32m

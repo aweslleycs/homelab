@@ -1,0 +1,42 @@
+# Namespace do laboratório de Terraform. Leve por regra: cota pequena e limites padrão.
+# Você cria os recursos DENTRO dele pelo Terraform (lê o namespace com um data source).
+# O Atlas só pode ler e escalar o deployment tf-web (incidente de drift).
+apiVersion: v1
+kind: Namespace
+metadata: { name: tf-lab, labels: { homelab.lab: terraform } }
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata: { name: leve, namespace: tf-lab }
+spec:
+  hard: { pods: "4", requests.cpu: 200m, requests.memory: 128Mi, limits.cpu: 400m, limits.memory: 256Mi, services.nodeports: "1" }
+---
+apiVersion: v1
+kind: LimitRange
+metadata: { name: padrao, namespace: tf-lab }
+spec:
+  limits:
+    - type: Container
+      default: { cpu: 100m, memory: 48Mi }
+      defaultRequest: { cpu: 20m, memory: 24Mi }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: atlas-tf, namespace: tf-lab }
+rules:
+  - apiGroups: [""]
+    resources: [pods, events]
+    verbs: [get, list]
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [get, list]
+  - apiGroups: [apps]
+    resources: [deployments, deployments/scale]
+    resourceNames: [tf-web]
+    verbs: [patch, update]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: atlas-tf, namespace: tf-lab }
+subjects: [{ kind: ServiceAccount, name: atlas, namespace: balcao }]
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: atlas-tf }

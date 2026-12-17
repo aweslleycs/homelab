@@ -1,0 +1,11 @@
+# ERP de demonstração (subir.ps1 -Erp)
+scrape_configs:
+  - job_name: erp-api
+    static_configs: [{targets: ['erp-api:8000'], labels: {app: erp}}]
+  - job_name: erp-postgres
+    static_configs: [{targets: ['erp-pg-exporter:9187'], labels: {app: erp}}]
+  - job_name: erp-redis
+    static_configs: [{targets: ['erp-redis-exporter:9121'], labels: {app: erp}}]
+  - job_name: erp-nginx
+    static_configs: [{targets: ['erp-nginx-exporter:9113'], labels: {app: erp}}]
+

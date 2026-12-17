@@ -1,0 +1,5 @@
+// Monograma da AWCS (marca/awcs-monograma.svg) e o servidor do homelab. Sem three.js: o console usa sem carregar o 3D.
+export const MONO = 'M14.62 62.08 L24.91 73.61 L50.31 99.88 L75.46 73.11 L85.63 61.59 L58.98 61.46 L58.74 61.09 L60.10 56.38 L51.80 47.96 L51.80 68.03 L71.00 68.28 L65.18 74.47 L51.80 74.60 L51.80 81.41 L58.49 81.66 L50.19 90.58 L41.76 81.91 L48.20 81.66 L48.08 74.47 L34.57 74.23 L23.30 62.08 L28.00 57.00 L32.22 62.08 L47.96 61.83 L47.71 47.96 L39.03 57.00 L36.43 57.00 L27.88 47.34 Z M6.32 52.17 L10.78 57.50 L25.28 40.27 L37.05 54.89 L49.94 38.29 L62.83 54.89 L74.60 40.27 L83.15 50.31 L69.64 50.43 L64.56 56.63 L89.71 56.88 L93.56 52.29 L86.99 44.11 L74.60 29.99 L62.83 44.11 L49.69 27.39 L37.05 43.99 L25.03 29.99 Z M72.49 28.50 L50.06 0.00 L27.26 28.25 L32.09 34.82 L38.66 26.27 L61.09 26.27 L67.66 34.82 Z M42.38 21.19 L49.94 11.28 L57.62 21.19 Z';
+export const HL_HOST = { nome: 'homelab', ip: (typeof location !== 'undefined' && location.hostname) || 'localhost' };   // aberto de outro PC da rede, usa o IP da barra de endereço
+
+export const NOME_IA = 'Atlas';   // nome do assistente (login, tela da máquina e painel)

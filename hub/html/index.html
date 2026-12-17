@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Homelab Hub</title>
+<style>
+:root{
+  --bg:#0b0f17; --panel:#121826; --panel2:#171f31; --line:#23304a; --txt:#e6ebf5; --mut:#8a97b1;
+  --ok:#34d399; --warn:#fbbf24; --bad:#f87171; --acc:#60a5fa; --acc2:#a78bfa;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#16223b 0,transparent 60%),radial-gradient(900px 500px at 100% 0,#1c1736 0,transparent 55%),var(--bg);
+  color:var(--txt);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1360px;margin:0 auto;padding:20px 22px 50px}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.logo{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-weight:800;color:#0b0f17;font-size:20px}
+h1{margin:0;font-size:22px;letter-spacing:.2px}
+.sub{color:var(--mut);font-size:12.5px}
+.spacer{flex:1}
+.pill{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mut);box-shadow:0 0 0 0 transparent;flex:none}
+.dot.ok{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.dot.bad{background:var(--bad);box-shadow:0 0 10px var(--bad)}
+.dot.warn{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:1.6px;color:var(--mut);margin:26px 2px 10px;font-weight:700}
+.grid{display:grid;gap:12px}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(205px,1fr))}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 14px 8px;position:relative;overflow:hidden}
+.tile .l{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.9px}
+.tile .v{font-size:27px;font-weight:700;margin:3px 0 0;font-variant-numeric:tabular-nums}
+.tile .v small{font-size:13px;color:var(--mut);font-weight:500;margin-left:4px}
+.tile .s{color:var(--mut);font-size:11.5px;min-height:16px}
+.tile svg{display:block;width:100%;height:34px;margin-top:4px}
+.bar{height:6px;border-radius:6px;background:#1d2740;overflow:hidden;margin:7px 0 4px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:6px;transition:width .6s}
+.bar.hot>i{background:linear-gradient(90deg,var(--warn),var(--bad))}
+.group{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 15px;display:flex;flex-direction:column;gap:8px;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:#34466b}
+.card .top{display:flex;align-items:center;gap:10px}
+.ico{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:15px;color:#0b0f17;flex:none}
+.card .name{font-weight:650;font-size:15px}
+.card .desc{color:var(--mut);font-size:12.5px;min-height:34px}
+.card .meta{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:12px}
+.card .meta b{color:var(--txt);font-weight:600}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12px;color:var(--txt);cursor:pointer;font-family:inherit}
+.btn:hover{border-color:var(--acc);color:#fff}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#07101f;font-weight:650}
+.btn.danger:hover{border-color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px}
+.chip:hover{border-color:var(--acc2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.box h3{margin:0 0 10px;font-size:13px;color:var(--mut);font-weight:650;letter-spacing:.4px}
+.row{display:grid;grid-template-columns:minmax(120px,1.3fr) 2fr 70px;gap:10px;align-items:center;padding:3px 0;font-size:12.5px}
+.row .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .val{text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+.tg{display:flex;flex-wrap:wrap;gap:6px}
+.t{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:12px}
+.inc{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.msg{color:var(--mut);font-size:12px;margin-top:8px;min-height:16px}
+footer{margin-top:30px;color:var(--mut);font-size:12px;display:flex;gap:14px;flex-wrap:wrap}
+.err{color:var(--bad)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">H</div>
+    <div><h1>Homelab Hub</h1><div class="sub" id="sub">carregando…</div></div>
+    <div class="spacer"></div>
+    <div class="pill"><span class="dot" id="gdot"></span><span id="gtxt">verificando</span></div>
+    <div class="pill" id="clock">--:--:--</div>
+  </header>
+
+  <h2>Recursos agora</h2>
+  <div class="grid tiles" id="tiles"></div>
+
+  <h2>Serviços</h2>
+  <div id="services"></div>
+
+  <h2>Atalhos de dashboards (Grafana)</h2>
+  <div class="chips" id="dashes"></div>
+
+  <h2>Alertas <span id="acount" class="sub" style="text-transform:none;letter-spacing:0"></span></h2>
+  <div class="box"><div id="alerts"><span class="sub">carregando…</span></div></div>
+
+  <h2>Incidentes e saúde</h2>
+  <div class="two">
+    <div class="box">
+      <h3>Simular incidente no Balcão (lab no Kubernetes)</h3>
+      <p class="msg" style="margin:0 0 10px">Falha real, desfeita sozinha em 5 min. Para treinar com explicação passo a passo, use o console › Atlas › Incidentes.</p>
+      <div class="inc" id="inc"></div>
+      <div class="msg" id="incmsg"></div>
+    </div>
+    <div class="box">
+      <h3>Alvos do Prometheus</h3>
+      <div class="tg" id="targets"></div>
+    </div>
+  </div>
+
+  <h2>Kubernetes</h2>
+  <div class="two">
+    <div class="box"><h3>Memória por pod (namespace balcao e sistema)</h3><div id="pods"></div></div>
+    <div class="box"><h3>Reinícios e volumes</h3><div id="k8sinfo"></div></div>
+  </div>
+
+  <footer>
+    <span>Grafana 13.4 · Zabbix 8.0 · Prometheus 3.17 · Kubernetes 1.30</span>
+    <span id="upd"></span>
+    <span>Dados via Prometheus; atualiza a cada 10 s</span>
+  </footer>
+</div>
+
+<script>
+const H = location.hostname, PORT = (p, path='') => `http://${H}:${p}${path}`;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---------- catálogo ----------
+const SERVICES = [
+ {g:'Observabilidade', items:[
+  {svc:'Grafana', c:'#f59e0b', l:'G', d:'Dashboards e visualização', links:[['Abrir',PORT(3000)],['Explorar',PORT(3000,'/explore')]]},
+  {svc:'Zabbix', c:'#ef4444', l:'Z', d:'Monitoramento de hosts, itens e alertas', links:[['Abrir',PORT(8080)],['Problemas',PORT(8080,'/zabbix.php?action=problem.view')]]},
+  {svc:'Prometheus', c:'#f97316', l:'P', d:'Métricas e consultas (PromQL)', links:[['Abrir',PORT(9090)],['Alvos',PORT(9090,'/targets')]]},
+  {svc:'Portainer', c:'#38bdf8', l:'C', d:'Gerência de contêineres Docker', links:[['Abrir',PORT(9000)],['HTTPS',`https://${H}:9443`]]},
+ ]},
+ {g:'Aplicações', items:[
+  {svc:'Balcão Lab', c:'#34d399', l:'L', d:'App de atendimento no Kubernetes: borda, API em Python (2 réplicas), proxy e MongoDB', links:[['API (Scalar)',PORT(30502,'/scalar/')],['Dashboard',PORT(3000,'/d/balcao-lab')]]},
+ ]},
+ {g:'Kubernetes e dados', items:[
+  {svc:'MinIO K8s', c:'#fb7185', l:'M', d:'MinIO no namespace balcao (NodePort)', links:[['Console',PORT(30901)],['Dashboard',PORT(3000,'/d/balcao-k8s')]]},
+ ]},
+];
+const DASHES = [
+ ['Servidor Windows','windows-host'],['Balcão Lab (Kubernetes)','balcao-lab'],['Balcão','balcao'],['Balcão no Kubernetes','balcao-k8s'],['Contêineres Docker','containers-docker'],
+ ['Habitat (sede)','cockpit-habitat'],['Plexus','cockpit-plexus'],['Sentinel','cockpit-sentinel'],['Sentinel Windows','cockpit-sentinel-win'],
+ ['Atlas','cockpit-atlas'],['Aegis','cockpit-aegis'],['Bastion','cockpit-bastion'],['Vigil','cockpit-vigil'],['Swited','cockpit-swited'],['Halo','cockpit-halo'],['Início Cockpit','cockpit-home']
+];
+const CHAOS = [['Rede lenta até o banco','balcao:lento','🐢'],['Versão com bug (500)','balcao:erros','💥'],['API fora do ar','balcao:fora','⛔'],['Banco inalcançável','balcao:banco','🔌']];
+
+// ---------- Prometheus ----------
+async function q(expr){
+  const r = await fetch('/prom/api/v1/query?query='+encodeURIComponent(expr));
+  const j = await r.json(); if(j.status!=='success') throw new Error('prom');
+  return j.data.result;
+}
+async function qr(expr, mins=30){
+  const end = Math.floor(Date.now()/1000), start = end - mins*60, step = Math.max(15, Math.floor(mins*60/60));
+  const r = await fetch(`/prom/api/v1/query_range?query=${encodeURIComponent(expr)}&start=${start}&end=${end}&step=${step}`);
+  const j = await r.json(); return (j.data.result[0]||{values:[]}).values.map(v=>+v[1]);
+}
+const num = (res, d=0) => res.length ? +res[0].value[1] : d;
+const fmtB = b => b>=1e9 ? (b/1e9).toFixed(1)+' GB' : (b/1e6).toFixed(0)+' MB';
+
+function spark(vals, color){
+  vals = vals.filter(v=>isFinite(v)); if(vals.length<2) return '<svg viewBox="0 0 100 34"></svg>';
+  const mn=Math.min(...vals), mx=Math.max(...vals), rg=(mx-mn)||1;
+  const pts = vals.map((v,i)=>`${(i/(vals.length-1)*100).toFixed(1)},${(32-((v-mn)/rg)*28).toFixed(1)}`);
+  return `<svg viewBox="0 0 100 34" preserveAspectRatio="none"><polyline fill="none" stroke="${color}" stroke-width="1.6" vector-effect="non-scaling-stroke" points="${pts.join(' ')}"/><polyline fill="${color}" fill-opacity=".12" stroke="none" points="0,34 ${pts.join(' ')} 100,34"/></svg>`;
+}
+
+// ---------- tiles ----------
+const TILES = [
+ {id:'wcpu', l:'Windows – CPU (host)', e:'100*(1-avg(rate(windows_cpu_time_seconds_total{mode="idle"}[3m])))', u:'%', dec:0, col:'#f87171', hot:85},
+ {id:'wmem', l:'Windows – memória (host)', e:'windows_memory_physical_total_bytes-windows_memory_available_bytes', tot:'windows_memory_physical_total_bytes', bytes:true, col:'#c084fc', hot:88},
+ {id:'wdsk', l:'Windows – disco C:', e:'windows_logical_disk_size_bytes{volume="C:"}-windows_logical_disk_free_bytes{volume="C:"}', tot:'windows_logical_disk_size_bytes{volume="C:"}', bytes:true, col:'#fb923c', hot:90},
+ {id:'wnet', l:'Windows – rede', e:'(sum(rate(windows_net_bytes_received_total[3m]))+sum(rate(windows_net_bytes_sent_total[3m])))/1e6', u:'MB/s', dec:2, col:'#22d3ee'},
+ {id:'wio', l:'Windows – disco E/S', e:'(sum(rate(windows_physical_disk_read_bytes_total[3m]))+sum(rate(windows_physical_disk_write_bytes_total[3m])))/1e6', u:'MB/s', dec:2, col:'#facc15'},
+ {id:'wup', l:'Windows – ligado há', e:'(time()-windows_system_boot_time_timestamp)/3600', u:'h', dec:1, col:'#94a3b8'},
+ {id:'cpu', l:'Docker (VM) – CPU', e:'100*sum(rate(container_cpu_usage_seconds_total{job="cadvisor",id="/"}[3m]))/sum(machine_cpu_cores{job="cadvisor"})', u:'%', dec:0, col:'#60a5fa', hot:85},
+ {id:'mem', l:'Docker (VM) – memória', e:'sum(container_memory_working_set_bytes{job="cadvisor",id="/"})', tot:'sum(machine_memory_bytes{job="cadvisor"})', bytes:true, col:'#a78bfa', hot:88},
+ {id:'rps', l:'Balcão Lab – req/s', e:'sum(rate(balcao_http_requests_total[1m]))', u:'req/s', dec:1, col:'#34d399'},
+ {id:'p95', l:'Balcão Lab – latência p95', e:'1000*histogram_quantile(0.95,sum by (le)(rate(balcao_http_request_duration_seconds_bucket[1m])))', u:'ms', dec:0, col:'#fbbf24', hot:800},
+ {id:'ord', l:'Balcão Lab – erros 5xx', e:'100*(sum(rate(balcao_http_requests_total{status=~"5.."}[2m])) or vector(0))/clamp_min(sum(rate(balcao_http_requests_total[2m])),0.001)', u:'%', dec:1, col:'#f472b6', hot:5},
+ {id:'pods', l:'Pods prontos (K8s)', e:'sum(kube_pod_status_ready{condition="true"})', tot:'count(kube_pod_status_ready{condition="true"})', u:'', dec:0, col:'#38bdf8'},
+ {id:'mdb', l:'Conexões MongoDB (K8s)', e:'mongodb_ss_connections{conn_type="current",env="k8s"}', u:'', dec:0, col:'#fb7185'},
+ {id:'tg', l:'Alvos Prometheus ativos', e:'sum(up)', tot:'count(up)', u:'', dec:0, col:'#34d399'},
+];
+function buildTiles(){
+  $('#tiles').innerHTML = TILES.map(t=>`<div class="tile" id="t-${t.id}"><div class="l">${esc(t.l)}</div><div class="v">–</div><div class="s"></div>${t.bytes||t.tot?'<div class="bar"><i style="width:0"></i></div>':''}<div class="sp"></div></div>`).join('');
+}
+async function refreshTiles(){
+  await Promise.all(TILES.map(async t=>{
+    const el = $('#t-'+t.id); if(!el) return;
+    try{
+      const [r, tot, hist] = await Promise.all([q(t.e), t.tot?q(t.tot):null, qr(t.e)]);
+      const v = num(r); let main, sub='';
+      if(t.bytes){ const T=num(tot); main = `${(v/1e9).toFixed(1)}<small>GB</small>`; sub = T?`de ${(T/1e9).toFixed(1)} GB (${(100*v/T).toFixed(0)}%)`:''; const b=el.querySelector('.bar'); if(T){b.firstElementChild.style.width=Math.min(100,100*v/T)+'%'; b.classList.toggle('hot',100*v/T>t.hot)} }
+      else if(t.tot){ const T=num(tot); main=`${v.toFixed(0)}<small>/ ${T.toFixed(0)}</small>`; const b=el.querySelector('.bar'); if(T){b.firstElementChild.style.width=(100*v/T)+'%'; b.classList.toggle('hot',v<T)} }
+      else { main = `${v.toFixed(t.dec)}<small>${t.u}</small>`; if(t.hot) el.querySelector('.v').style.color = v>t.hot?'var(--bad)':''; }
+      el.querySelector('.v').innerHTML = main; el.querySelector('.s').textContent = sub;
+      el.querySelector('.sp').innerHTML = spark(hist, t.col);
+    }catch(e){ el.querySelector('.v').innerHTML='<span class="err">sem dado</span>'; }
+  }));
+}
+
+// ---------- serviços ----------
+function buildServices(){
+  $('#services').innerHTML = SERVICES.map(g=>`<div style="margin-bottom:14px"><div class="sub" style="margin:0 2px 8px">${esc(g.g)}</div><div class="group">${
+    g.items.map(s=>`<div class="card" data-svc="${esc(s.svc)}">
+      <div class="top"><div class="ico" style="background:${s.c}">${esc(s.l)}</div><div><div class="name">${esc(s.svc)}</div></div><div class="spacer"></div><span class="dot"></span></div>
+      <div class="desc">${esc(s.d)}</div>
+      <div class="meta"><span class="st">verificando…</span><span class="spacer"></span><span class="lat"></span></div>
+      <div class="links">${s.links.map((l,i)=>`<a class="btn ${i===0?'pri':''}" href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join('')}</div>
+    </div>`).join('')}</div></div>`).join('');
+  $('#dashes').innerHTML = DASHES.map(d=>`<a class="chip" target="_blank" rel="noopener" href="${PORT(3000,'/d/'+d[1])}">${esc(d[0])}</a>`).join('');
+  $('#inc').innerHTML = CHAOS.map(c=>`<button class="btn danger" data-m="${c[1]}">${c[2]} ${esc(c[0])} (5 min)</button>`).join('') + '<button class="btn" data-m="clear">Encerrar incidentes</button>';
+  $('#inc').onclick = async e=>{
+    const m = e.target.dataset && e.target.dataset.m; if(!m) return;
+    try{
+      let ok = true, st = 200;
+      if(m==='clear'){ for(const c of CHAOS){ const r = await fetch(`/atlas-api/falhas/${c[1]}`, {method:'DELETE'}); if(!r.ok){ok=false; st=r.status;} } }
+      else { const r = await fetch(`/atlas-api/falhas/${m}?secs=300`, {method:'POST'}); ok=r.ok; st=r.status; }
+      $('#incmsg').textContent = ok ? (m==='clear'?'Incidentes encerrados.':'Incidente no ar por até 5 min. Acompanhe no dashboard Balcão Lab ou investigue no terminal com kubectl -n balcao.') : 'Falhou: HTTP '+st;
+    }catch(err){ $('#incmsg').textContent='Falhou: '+err.message; }
+  };
+}
+async function refreshServices(){
+  const res = await q('probe_success{job="hub-services"}'), dur = await q('probe_duration_seconds{job="hub-services"}');
+  const ok = {}, lat = {};
+  res.forEach(r=>ok[r.metric.svc]=+r.value[1]); dur.forEach(r=>lat[r.metric.svc]=+r.value[1]);
+  let up=0, total=0;
+  document.querySelectorAll('.card').forEach(c=>{
+    const s=c.dataset.svc, has = s in ok; total++;
+    const dot=c.querySelector('.dot'), st=c.querySelector('.st');
+    if(!has){ dot.className='dot'; st.textContent='sem sonda'; c.querySelector('.lat').textContent=''; total--; return; }
+    if(ok[s]===1){ up++; dot.className='dot ok'; st.innerHTML='<b>Online</b>'; } else { dot.className='dot bad'; st.innerHTML='<b style="color:var(--bad)">Fora do ar</b>'; }
+    c.querySelector('.lat').textContent = ok[s]===1 && lat[s]!=null ? (lat[s]*1000).toFixed(0)+' ms' : '';
+  });
+  const g = $('#gdot'), gt = $('#gtxt');
+  if(!total){ g.className='dot'; gt.textContent='sem sondas'; }
+  else { g.className = 'dot '+(up===total?'ok':(up>=total*0.6?'warn':'bad')); gt.textContent = `${up} de ${total} serviços online`; }
+}
+
+// ---------- alvos, pods, incidentes ----------
+async function refreshAlerts(){
+  const r = await q('ALERTS{alertstate=~"firing|pending"}');
+  const sev = {critical:0, warning:1, info:2}, col = {critical:'var(--bad)', warning:'var(--warn)', info:'var(--acc)'};
+  r.sort((a,b)=> (a.metric.alertstate===b.metric.alertstate?0:(a.metric.alertstate==='firing'?-1:1)) || (sev[a.metric.severity]??3)-(sev[b.metric.severity]??3));
+  const f = r.filter(x=>x.metric.alertstate==='firing').length;
+  $('#acount').textContent = r.length ? `· ${f} disparando, ${r.length-f} pendente(s)` : '';
+  $('#alerts').innerHTML = r.length ? r.map(x=>{ const m=x.metric, fire=m.alertstate==='firing';
+    return `<div class="row" style="grid-template-columns:90px 1.2fr 2fr;"><div><span class="t"><span class="dot ${fire?(m.severity==='critical'?'bad':'warn'):''}"></span>${fire?'disparando':'pendente'}</span></div><div class="n" style="color:${col[m.severity]||'var(--txt)'}">${esc(m.alertname)}</div><div class="n val" style="text-align:left">${esc([m.svc,m.job,m.instance,m.app,m.host].filter(Boolean).join(' · ')) || '&nbsp;'}</div></div>`;}).join('')
+    : '<span class="sub"><span class="dot ok" style="display:inline-block;margin-right:6px"></span>Nenhum alerta ativo. Tudo dentro dos limites.</span>';
+}
+async function refreshTargets(){
+  const r = await q('up');
+  r.sort((a,b)=>a.metric.job.localeCompare(b.metric.job));
+  $('#targets').innerHTML = r.map(x=>`<span class="t"><span class="dot ${x.value[1]==='1'?'ok':'bad'}"></span>${esc(x.metric.job)}</span>`).join('');
+}
+async function refreshPods(){
+  const mem = await q('topk(10,sum by (namespace,pod)(container_memory_working_set_bytes{job="k8s-cadvisor",pod!=""}))');
+  const mx = Math.max(1,...mem.map(x=>+x.value[1]));
+  $('#pods').innerHTML = mem.map(x=>`<div class="row"><div class="n" title="${esc(x.metric.pod)}">${esc(x.metric.namespace)}/${esc(x.metric.pod)}</div><div class="bar"><i style="width:${100*x.value[1]/mx}%"></i></div><div class="val">${fmtB(+x.value[1])}</div></div>`).join('') || '<span class="sub">sem dados</span>';
+  const [rs, pv, ph] = await Promise.all([q('sum(kube_pod_container_status_restarts_total)'), q('sum(kube_persistentvolumeclaim_status_phase{phase="Bound"})'), q('count(kube_node_info)')]);
+  $('#k8sinfo').innerHTML = `<div class="row"><div class="n">Reinícios de contêiner (total)</div><div></div><div class="val">${num(rs)}</div></div>
+   <div class="row"><div class="n">Volumes (PVC) ligados</div><div></div><div class="val">${num(pv)}</div></div>
+   <div class="row"><div class="n">Nós no cluster</div><div></div><div class="val">${num(ph)}</div></div>`;
+}
+async function refreshIncident(){
+  try{
+    const r = await fetch('/atlas-api/falhas'); const j = (await r.json()).falhas || {};
+    const nome = Object.fromEntries(CHAOS.map(c=>[c[1],c[0]]));
+    const on = Object.entries(j).filter(([k,v])=>v.ativa).map(([k])=>nome[k]||k);
+    if(on.length) $('#incmsg').textContent = 'Incidente ativo agora: '+on.join(', ');
+  }catch(e){}
+}
+
+// ---------- ciclo ----------
+function tick(){ $('#clock').textContent = new Date().toLocaleTimeString('pt-BR'); }
+async function refresh(){
+  try{
+    await Promise.all([refreshTiles(), refreshServices(), refreshTargets(), refreshPods(), refreshIncident(), refreshAlerts()]);
+    $('#upd').textContent = 'última atualização '+new Date().toLocaleTimeString('pt-BR');
+  }catch(e){ $('#upd').innerHTML = '<span class="err">falha ao consultar o Prometheus</span>'; }
+}
+$('#sub').textContent = 'servidor '+H+' · rede doméstica';
+buildTiles(); buildServices(); tick(); setInterval(tick,1000); refresh(); setInterval(refresh,10000);
+</script>
+</body>
+</html>

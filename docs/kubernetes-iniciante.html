@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kubernetes para iniciante: o que é e o que faz no homelab</title>
+<style>
+  :root{
+    --papel:#f6f3ec; --tinta:#1d1b18; --suave:#5d5850; --linha:#d9d3c7;
+    --azul:#2457c5; --azul-c:#e3eafa; --verde:#1f7a4d; --verde-c:#e0f1e7;
+    --verm:#b53a2a; --verm-c:#f8e3df; --amar:#9a6b00; --amar-c:#fbf0d4;
+    --mono:"Cascadia Code","Consolas",monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--papel);color:var(--tinta);
+    font:18px/1.6 "Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  main{max-width:880px;margin:0 auto;padding:56px 24px 96px}
+  h1{font-size:44px;line-height:1.1;margin:0 0 16px;letter-spacing:-.02em}
+  h2{font-size:28px;line-height:1.2;margin:72px 0 12px;letter-spacing:-.01em}
+  h3{font-size:19px;margin:0 0 6px}
+  p{margin:0 0 14px}
+  .num{display:inline-block;font:600 14px var(--mono);color:var(--azul);margin-bottom:4px}
+  .lead{font-size:22px;line-height:1.45;color:var(--suave);max-width:700px}
+  .resposta{background:#fff;border:2px solid var(--tinta);border-radius:14px;padding:22px 24px;margin:28px 0 0;font-size:21px}
+  .resposta b{color:var(--azul)}
+  code,.cmd{font-family:var(--mono);font-size:15px}
+  code{background:#ebe6db;padding:1px 6px;border-radius:5px}
+  .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:18px}
+  .card{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:18px 18px 14px}
+  .card p{font-size:16px;color:var(--suave);margin:0}
+  .ico{font-size:26px;line-height:1;margin-bottom:8px;display:block}
+  .analogia{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+  .analogia .card h3{font-size:16px;color:var(--suave);font-weight:600;margin-bottom:2px}
+  .analogia .card .grande{font-size:20px;font-weight:700;color:var(--tinta);margin-bottom:6px}
+  table{width:100%;border-collapse:collapse;margin-top:16px;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--linha)}
+  th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--linha);vertical-align:top;font-size:16px}
+  th{background:#efeadf;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--suave)}
+  tr:last-child td{border-bottom:0}
+  td:first-child{font-family:var(--mono);font-size:15px;white-space:nowrap;color:var(--azul)}
+  .tag{display:inline-block;font:600 13px var(--mono);padding:2px 8px;border-radius:99px;margin-left:4px}
+  .t-ok{background:var(--verde-c);color:var(--verde)} .t-sis{background:var(--amar-c);color:var(--amar)}
+  /* diagrama */
+  .diagrama{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:20px;margin-top:18px}
+  .cluster{border:2px dashed var(--azul);border-radius:12px;padding:16px;position:relative;margin-top:14px}
+  .cluster>.rot{position:absolute;top:-13px;left:14px;background:#fff;padding:0 8px;font:600 14px var(--mono);color:var(--azul)}
+  .fila{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .caixa{border:1.5px solid var(--tinta);border-radius:10px;padding:8px 12px;background:var(--papel);font-size:15px;line-height:1.3}
+  .caixa b{display:block;font:600 15px var(--mono)}
+  .caixa small{color:var(--suave);font-size:14px}
+  .seta{font-size:22px;color:var(--suave)}
+  .fora{border-style:solid;background:var(--azul-c);border-color:var(--azul)}
+  .extra{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--linha)}
+  .gerente{margin-top:14px;padding:10px 14px;border-radius:10px;background:var(--amar-c);color:#5c4200;font-size:15px}
+  /* simulação */
+  .sim{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:20px;margin-top:18px}
+  .desejo{font:600 16px var(--mono);margin-bottom:14px}
+  .desejo span{color:var(--azul)}
+  .pods{display:flex;gap:12px;flex-wrap:wrap;min-height:92px}
+  .pod{width:150px;border-radius:10px;padding:12px;border:2px solid var(--verde);background:var(--verde-c);transition:background .25s,border-color .25s,opacity .25s,transform .25s}
+  .pod b{display:block;font:600 14px var(--mono)}
+  .pod small{font-size:14px;color:var(--suave)}
+  .pod.morto{border-color:var(--verm);background:var(--verm-c);opacity:.55;transform:scale(.96)}
+  .pod.novo{border-color:var(--azul);background:var(--azul-c)}
+  .botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  button{font:600 15px "Segoe UI",sans-serif;padding:10px 16px;border-radius:9px;border:1.5px solid var(--tinta);background:var(--tinta);color:#fff;cursor:pointer}
+  button.sec{background:#fff;color:var(--tinta)}
+  button:disabled{opacity:.45;cursor:default}
+  .diario{margin-top:14px;font:14px/1.6 var(--mono);color:var(--suave);background:var(--papel);border-radius:8px;padding:10px 12px;min-height:72px}
+  .diario div:first-child{color:var(--tinta)}
+  /* terminal */
+  .term{background:#1d1b18;color:#ece6d8;border-radius:12px;padding:18px 20px;margin-top:14px;font:15px/1.75 var(--mono);overflow-x:auto}
+  .term .c{color:#8fb3ff} .term .n{color:#a39d90}
+  .alerta{background:var(--amar-c);border-left:4px solid var(--amar);padding:16px 18px;border-radius:0 10px 10px 0;margin-top:16px}
+  .resumo{background:var(--tinta);color:#f6f3ec;border-radius:14px;padding:26px 28px;margin-top:18px}
+  .resumo ol{margin:0;padding-left:22px;font-size:19px}
+  .resumo li{margin:6px 0}
+  @media (max-width:640px){
+    h1{font-size:34px} .lead{font-size:19px} .analogia{grid-template-columns:1fr}
+    td:first-child{white-space:normal}
+  }
+</style>
+</head>
+<body>
+<main>
+
+<span class="num">guia rápido · homelab</span>
+<h1>Kubernetes, explicado sem complicar</h1>
+<p class="lead">O que é, para que serve e o que ele está fazendo agora no seu servidor de estudo.</p>
+
+<div class="resposta">
+  Em uma frase: o Kubernetes é <b>um programa que cuida de outros programas</b>. Você diz como quer que as coisas fiquem, por exemplo "duas cópias da API sempre ligadas", e ele liga, vigia e religa sozinho quando algo cai.
+</div>
+
+<h2><span class="num">01</span><br>Primeiro, o Docker</h2>
+<p>Para entender o Kubernetes, você precisa de uma peça antes: o <b>contêiner</b>. Um contêiner é uma caixa fechada com um programa e tudo de que ele precisa para rodar. Ele funciona igual no seu PC, no servidor ou na nuvem. Quem cria e liga essas caixas é o <b>Docker</b>.</p>
+<p>O problema: o Docker liga a caixa, mas não fica olhando. Se o programa trava às 3 da manhã, ele fica travado até alguém ver.</p>
+
+<h2><span class="num">02</span><br>A comparação: o gerente da cozinha</h2>
+<p>Pense num restaurante.</p>
+<div class="analogia">
+  <div class="card"><h3>Contêiner</h3><div class="grande">Um cozinheiro</div><p>Sabe fazer uma coisa só, e faz bem: a API, o banco de dados, o site.</p></div>
+  <div class="card"><h3>Docker</h3><div class="grande">A agência que contrata</div><p>Manda o cozinheiro para a cozinha. Depois disso, não acompanha mais.</p></div>
+  <div class="card"><h3>Kubernetes</h3><div class="grande">O gerente</div><p>Tem a lista: "quero 2 na chapa e 1 no caixa". Se um falta, chama outro na hora. Se o movimento aumenta, põe mais gente.</p></div>
+  <div class="card"><h3>Você</h3><div class="grande">O dono</div><p>Só escreve a lista do que quer. Não precisa ficar na cozinha vigiando.</p></div>
+</div>
+<p style="margin-top:16px">Essa é a ideia central. No Kubernetes você não manda "liga isso agora". Você descreve <b>como quer que fique</b>, e ele trabalha o tempo todo para a realidade bater com a lista.</p>
+
+<h2><span class="num">03</span><br>Para que ele serve</h2>
+<div class="grade">
+  <div class="card"><span class="ico">♻️</span><h3>Manter de pé</h3><p>Programa caiu? Ele cria outro sozinho, em segundos. Ninguém precisa acordar.</p></div>
+  <div class="card"><span class="ico">📈</span><h3>Crescer e encolher</h3><p>Mais acesso? Sobe de 2 para 5 cópias com um comando. Acabou o pico, volta para 2.</p></div>
+  <div class="card"><span class="ico">🔄</span><h3>Atualizar sem parar</h3><p>Troca a versão uma cópia por vez. O usuário nem percebe que teve atualização.</p></div>
+  <div class="card"><span class="ico">🩺</span><h3>Vigiar a saúde</h3><p>Pergunta a cada poucos segundos "tá vivo?". Quem não responde sai do atendimento.</p></div>
+  <div class="card"><span class="ico">🔌</span><h3>Ligar as peças</h3><p>Dá um nome fixo para cada serviço. A API acha o banco pelo nome, mesmo que o banco mude de lugar.</p></div>
+  <div class="card"><span class="ico">🗂️</span><h3>Organizar</h3><p>Separa os projetos em "pastas" (namespaces), para um não bagunçar o outro.</p></div>
+</div>
+
+<h2><span class="num">04</span><br>As palavras que você vai ver</h2>
+<p>São muitas, mas só estas importam no começo:</p>
+<table>
+  <tr><th>Palavra</th><th>O que é, sem enrolação</th></tr>
+  <tr><td>cluster</td><td>O conjunto todo que o Kubernetes comanda. No seu caso, é um só, chamado <code>docker-desktop</code>.</td></tr>
+  <tr><td>nó (node)</td><td>Uma máquina dentro do cluster. Você tem um nó só: o notebook servidor.</td></tr>
+  <tr><td>pod</td><td>A menor unidade. É um contêiner (às vezes mais de um) rodando. É o "cozinheiro" na cozinha.</td></tr>
+  <tr><td>deployment</td><td>A "lista do gerente": qual programa, quantas cópias, qual versão. Ele cria e repõe os pods.</td></tr>
+  <tr><td>réplica</td><td>Uma cópia do mesmo pod. Duas réplicas = dois cozinheiros iguais dividindo o trabalho.</td></tr>
+  <tr><td>service</td><td>Um endereço fixo que leva até os pods. Os pods morrem e nascem; o service continua no mesmo lugar.</td></tr>
+  <tr><td>namespace</td><td>Uma pasta para agrupar coisas. O seu lab fica no namespace <code>balcao</code>.</td></tr>
+  <tr><td>probe (sonda)</td><td>A pergunta "tá vivo?" que o Kubernetes faz de tempos em tempos.</td></tr>
+  <tr><td>job</td><td>Uma tarefa que roda uma vez e termina, tipo "encher o banco com dados de exemplo".</td></tr>
+  <tr><td>kubectl</td><td>O comando que você digita para conversar com o Kubernetes. Fala-se "kube-control".</td></tr>
+</table>
+
+<h2><span class="num">05</span><br>O que ele está fazendo no seu homelab</h2>
+<p>No servidor, o Kubernetes roda dentro do Docker Desktop. Ele cuida do <b>Balcão Lab</b>: uma cópia do Balcão feita para estudar, onde dá para quebrar as coisas de propósito sem medo.</p>
+
+<div class="diagrama">
+  <div class="fila">
+    <div class="caixa fora"><b>App no celular</b><small>Balcão (APK do lab)</small></div>
+    <span class="seta">→</span>
+    <div class="caixa fora"><b>porta 30502</b><small>a porta do servidor</small></div>
+  </div>
+  <div class="cluster">
+    <span class="rot">namespace balcao · o lab</span>
+    <div class="fila">
+      <div class="caixa"><b>balcao-borda</b><small>a porta de entrada</small></div>
+      <span class="seta">→</span>
+      <div class="caixa"><b>balcao-api ×2</b><small>o cérebro do app</small></div>
+      <span class="seta">→</span>
+      <div class="caixa"><b>mongo-proxy</b><small>simula rede ruim</small></div>
+      <span class="seta">→</span>
+      <div class="caixa"><b>mongodb-0</b><small>o banco de dados</small></div>
+    </div>
+    <div class="extra">
+      <div class="caixa"><b>minio</b><small>guarda arquivos</small></div>
+      <div class="caixa"><b>balcao-carga</b><small>finge usuários</small></div>
+      <div class="caixa"><b>mongo-exporter</b><small>mede o banco</small></div>
+      <div class="caixa"><b>balcao-semente</b><small>encheu o banco 1 vez</small></div>
+    </div>
+  </div>
+  <div class="gerente"><b>O gerente por trás:</b> no namespace <code>kube-system</code> ficam as peças do próprio Kubernetes. Elas guardam a lista do que você quer, decidem onde cada pod roda e vigiam tudo.</div>
+</div>
+
+<p style="margin-top:22px">Peça por peça:</p>
+<table>
+  <tr><th>Pod</th><th>O que faz, em palavras simples</th></tr>
+  <tr><td>balcao-borda <span class="tag t-ok">lab</span></td><td>A recepção. Todo acesso de fora (o app, o navegador) entra por ela, na porta 30502, e ela repassa para a API.</td></tr>
+  <tr><td>balcao-api ×2 <span class="tag t-ok">lab</span></td><td>O programa principal: login, clientes, chat. São duas cópias. Se uma cair, a outra segura enquanto o Kubernetes repõe.</td></tr>
+  <tr><td>mongo-proxy <span class="tag t-ok">lab</span></td><td>Um "atravessador" entre a API e o banco (Toxiproxy). Serve para os incidentes de treino: deixa o banco lento ou fora do ar de propósito.</td></tr>
+  <tr><td>mongodb-0 <span class="tag t-ok">lab</span></td><td>O banco de dados, onde ficam clientes e mensagens. O "-0" no fim indica que ele tem nome fixo e disco próprio, porque dado não pode sumir.</td></tr>
+  <tr><td>minio <span class="tag t-ok">lab</span></td><td>Um depósito de arquivos, como anexos e imagens.</td></tr>
+  <tr><td>balcao-carga <span class="tag t-ok">lab</span></td><td>Um robô que fica usando o sistema sem parar. É por causa dele que os gráficos do Grafana se mexem.</td></tr>
+  <tr><td>mongo-exporter <span class="tag t-ok">lab</span></td><td>Lê os números do banco (conexões, operações) e entrega ao Prometheus, que guarda o histórico.</td></tr>
+  <tr><td>balcao-semente <span class="tag t-ok">lab</span></td><td>Um job: rodou uma vez para criar os dados de exemplo (os 16 clientes) e terminou. Por isso aparece como "Completed".</td></tr>
+  <tr><td>kube-apiserver <span class="tag t-sis">sistema</span></td><td>O balcão de atendimento do Kubernetes. Todo <code>kubectl</code> que você digita fala com ele.</td></tr>
+  <tr><td>etcd <span class="tag t-sis">sistema</span></td><td>O caderno onde fica anotada a "lista do que você quer".</td></tr>
+  <tr><td>scheduler <span class="tag t-sis">sistema</span></td><td>Decide em qual máquina cada pod vai rodar. No seu caso é fácil: só tem uma.</td></tr>
+  <tr><td>controller-manager <span class="tag t-sis">sistema</span></td><td>O gerente de verdade: compara a lista com a realidade e corrige a diferença.</td></tr>
+  <tr><td>coredns <span class="tag t-sis">sistema</span></td><td>A lista telefônica interna: faz a API achar o banco pelo nome.</td></tr>
+  <tr><td>metrics-server <span class="tag t-sis">sistema</span></td><td>Mede quanto de CPU e memória cada pod gasta (o <code>kubectl top</code> vem daqui).</td></tr>
+</table>
+
+<h2><span class="num">06</span><br>Veja o gerente trabalhando</h2>
+<p>Aqui embaixo é só uma simulação. Derrube uma API e veja o que o Kubernetes faz.</p>
+<div class="sim">
+  <div class="desejo">lista do dono: <span>balcao-api</span> → quero <span id="alvo">2</span> cópias · rodando: <span id="rodando">2</span></div>
+  <div class="pods" id="pods"></div>
+  <div class="botoes">
+    <button id="matar">Derrubar uma API</button>
+    <button class="sec" id="mais">Pedir mais uma cópia</button>
+    <button class="sec" id="menos">Pedir uma a menos</button>
+  </div>
+  <div class="diario" id="diario"><div>O Kubernetes está de olho. Tudo como pedido.</div></div>
+</div>
+
+<p style="margin-top:22px">Agora de verdade. No terminal do Atlas, digite:</p>
+<div class="term">
+<span class="n"># ver os pods do lab</span><br>
+<span class="c">kubectl -n balcao get pods</span><br><br>
+<span class="n"># derrubar uma API de propósito (troque pelo nome que apareceu)</span><br>
+<span class="c">kubectl -n balcao delete pod balcao-api-xxxxx</span><br><br>
+<span class="n"># olhar de novo: já tem uma nova, com nome diferente e poucos segundos de vida</span><br>
+<span class="c">kubectl -n balcao get pods</span><br><br>
+<span class="n"># ver a lista do gerente: quantas cópias quero e quantas estão prontas</span><br>
+<span class="c">kubectl -n balcao get deploy</span>
+</div>
+<p style="margin-top:14px">No laboratório isso é seguro: o banco não perde nada e a outra cópia da API segura o tranco enquanto a nova sobe.</p>
+
+<h2><span class="num">07</span><br>O preço: ele gasta bastante CPU</h2>
+<p>O gerente trabalha mesmo quando nada acontece. No seu servidor, o Kubernetes do Docker Desktop pergunta ao Docker o estado de cada contêiner umas 20 vezes por segundo. Só essa conversa ocupa perto de <b>2 dos 4 núcleos</b> do notebook. Os programas do lab, somados, gastam bem menos que isso.</p>
+<div class="alerta"><b>Na prática:</b> quando não estiver estudando, dá para desligar o Kubernetes no Docker Desktop (Settings › Kubernetes) e o servidor respira. Ao religar, o lab volta do jeito que estava.</div>
+<p style="margin-top:14px">Numa empresa ninguém sente esse custo, porque os servidores são grandes e o Kubernetes cuida de dezenas de máquinas. Num notebook, ele aparece.</p>
+
+<h2><span class="num">08</span><br>Resumo para guardar</h2>
+<div class="resumo">
+  <ol>
+    <li><b>Docker</b> põe o programa numa caixa e liga.</li>
+    <li><b>Kubernetes</b> é o gerente: você escreve como quer que fique e ele mantém assim, religando o que cair.</li>
+    <li>No seu homelab ele cuida do <b>Balcão Lab</b> (namespace <code>balcao</code>), que é onde você treina derrubar e consertar coisas sem estragar nada de verdade.</li>
+  </ol>
+</div>
+
+</main>
+<script>
+(function(){
+  var alvo=2, seq=0, pods=[], box=document.getElementById('pods'), diario=document.getElementById('diario');
+  var nomes='abcdefghjkmnpqrstuvwxyz23456789';
+  function nome(){var s='';for(var i=0;i<5;i++)s+=nomes[Math.floor(Math.random()*nomes.length)];return 'balcao-api-'+s;}
+  function log(t){var d=document.createElement('div');d.textContent=t;diario.insertBefore(d,diario.firstChild);while(diario.children.length>4)diario.removeChild(diario.lastChild);}
+  function vivos(){return pods.filter(function(p){return p.estado!=='morto'}).length;}
+  function pinta(){
+    box.innerHTML='';
+    pods.forEach(function(p){
+      var el=document.createElement('div');el.className='pod'+(p.estado==='ok'?'':' '+p.estado);
+      el.innerHTML='<b>'+p.nome+'</b><small>'+(p.estado==='morto'?'caiu ✕':p.estado==='novo'?'subindo…':'rodando ✓')+'</small>';
+      box.appendChild(el);
+    });
+    document.getElementById('alvo').textContent=alvo;
+    document.getElementById('rodando').textContent=pods.filter(function(p){return p.estado==='ok'}).length;
+    document.getElementById('matar').disabled=!pods.some(function(p){return p.estado==='ok'});
+    document.getElementById('menos').disabled=alvo<=1;
+    document.getElementById('mais').disabled=alvo>=5;
+  }
+  function cria(){var p={nome:nome(),estado:'novo'};pods.push(p);pinta();setTimeout(function(){p.estado='ok';pinta();log('Pronto: '+p.nome+' respondeu à sonda e entrou no atendimento.');},1400);}
+  function corrige(){
+    var faltam=alvo-vivos();
+    if(faltam>0){log('Gerente: a lista pede '+alvo+', só tem '+vivos()+'. Criando '+faltam+' nova(s)…');for(var i=0;i<faltam;i++)cria();}
+    else if(faltam<0){
+      var sobra=-faltam;log('Gerente: a lista pede '+alvo+'. Desligando '+sobra+' cópia(s).');
+      for(var j=pods.length-1;j>=0&&sobra>0;j--){if(pods[j].estado!=='morto'){pods.splice(j,1);sobra--;}}pinta();
+    }
+  }
+  for(var i=0;i<2;i++)pods.push({nome:nome(),estado:'ok'});pinta();
+  document.getElementById('matar').onclick=function(){
+    var vivosOk=pods.filter(function(p){return p.estado==='ok'});if(!vivosOk.length)return;
+    var p=vivosOk[0];p.estado='morto';pinta();log(p.nome+' caiu. A outra cópia segura o atendimento.');
+    setTimeout(function(){pods=pods.filter(function(x){return x!==p});pinta();corrige();},900);
+  };
+  document.getElementById('mais').onclick=function(){alvo++;log('Você mudou a lista: quero '+alvo+' cópias.');corrige();pinta();};
+  document.getElementById('menos').onclick=function(){alvo--;log('Você mudou a lista: quero '+alvo+' cópias.');corrige();pinta();};
+})();
+</script>
+</body>
+</html>

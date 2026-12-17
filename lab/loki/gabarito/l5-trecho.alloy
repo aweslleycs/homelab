@@ -1,0 +1,6 @@
+// cole dentro de loki.process "limpa" { ... }, antes do stage.drop que já existe
+  // corta o ruído do healthcheck do Mongo (conexão aberta/fechada a cada 5 s)
+  stage.match {
+    selector = "{container=~\"ruido-mongodb|mongodb\"} |~ \"Connection (accepted|ended)\""
+    action   = "drop"
+  }

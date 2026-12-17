@@ -1,0 +1,149 @@
+# Balcão — app de atendimento fictício, o alvo dos treinos no Kubernetes (namespace balcao). Dados fictícios, senhas geradas na instalação (Secret balcao-lab).
+# Caminho de uma requisição:  navegador/carga → balcao-borda (NodePort 30502) → balcao-api (2 réplicas) → mongo-proxy → mongodb-0
+# O mongo-proxy (Toxiproxy) fica entre a API e o banco: é por ele que o treino deixa o banco lento ou fora.
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: mongo-proxy-config, namespace: balcao}
+data:
+  toxiproxy.json: |
+    [{"name": "mongo", "listen": "0.0.0.0:27017", "upstream": "mongodb-0.mongodb:27017", "enabled": true}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongo-proxy
+  namespace: balcao
+  labels: {app: mongo-proxy, parte: balcao-lab}
+  annotations: {kubernetes.io/change-cause: "proxy entre a API e o MongoDB (Toxiproxy 2.12)"}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: mongo-proxy}}
+  template:
+    metadata: {labels: {app: mongo-proxy, parte: balcao-lab}}
+    spec:
+      containers:
+      - name: toxiproxy
+        image: ghcr.io/shopify/toxiproxy:2.12.0
+        args: ["-host=0.0.0.0", "-config=/config/toxiproxy.json"]
+        ports: [{containerPort: 27017, name: mongo}, {containerPort: 8474, name: api}]
+        resources: {requests: {cpu: 10m, memory: 16Mi}, limits: {memory: 64Mi}}
+        readinessProbe: {tcpSocket: {port: 8474}, periodSeconds: 10}
+        volumeMounts: [{name: config, mountPath: /config}]
+      volumes: [{name: config, configMap: {name: mongo-proxy-config}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: mongo-proxy, namespace: balcao, labels: {app: mongo-proxy}}
+spec:
+  selector: {app: mongo-proxy}
+  ports: [{name: mongo, port: 27017, targetPort: 27017}, {name: api, port: 8474, targetPort: 8474}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: balcao-api
+  namespace: balcao
+  labels: {app: balcao-api, parte: balcao-lab}
+  annotations: {kubernetes.io/change-cause: "Balcão lab-1"}
+spec:
+  replicas: 2
+  revisionHistoryLimit: 10
+  strategy: {type: RollingUpdate, rollingUpdate: {maxSurge: 1, maxUnavailable: 0}}
+  selector: {matchLabels: {app: balcao-api}}
+  template:
+    metadata: {labels: {app: balcao-api, parte: balcao-lab}}
+    spec:
+      containers:
+      - name: api
+        image: balcao-api:lab-1
+        imagePullPolicy: IfNotPresent
+        ports: [{containerPort: 5002, name: http}]
+        env:
+        - {name: MONGO_URL, value: "mongodb://mongo-proxy:27017/?directConnection=true&serverSelectionTimeoutMS=5000&connectTimeoutMS=3000&socketTimeoutMS=20000"}
+        - {name: MONGO_DB, value: BalcaoLab}
+        - {name: APP_VERSAO, value: lab-1}
+        - {name: JWT_SECRET, valueFrom: {secretKeyRef: {name: balcao-lab, key: JWT}}}
+        - {name: REG_KEY, valueFrom: {secretKeyRef: {name: balcao-lab, key: REG_KEY}}}
+        resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {memory: 256Mi}}
+        readinessProbe: {httpGet: {path: /health, port: 5002}, periodSeconds: 10, timeoutSeconds: 5, failureThreshold: 3}
+        livenessProbe: {httpGet: {path: /, port: 5002}, initialDelaySeconds: 20, periodSeconds: 20, timeoutSeconds: 5, failureThreshold: 3}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: balcao-api, namespace: balcao, labels: {app: balcao-api}}
+spec:
+  selector: {app: balcao-api}
+  ports: [{name: http, port: 5002, targetPort: 5002}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: balcao-borda
+  namespace: balcao
+  labels: {app: balcao-borda, parte: balcao-lab}
+  annotations: {kubernetes.io/change-cause: "borda 1.4.0"}
+spec:
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector: {matchLabels: {app: balcao-borda}}
+  template:
+    metadata: {labels: {app: balcao-borda, parte: balcao-lab}}
+    spec:
+      containers:
+      - name: borda
+        image: balcao-ferramentas:lab-1
+        imagePullPolicy: IfNotPresent
+        command: ["python", "borda.py"]
+        ports: [{containerPort: 8080, name: http}]
+        env:
+        - {name: UPSTREAM, value: "http://balcao-api:5002"}
+        - {name: VERSAO, value: "1.4.0"}
+        - {name: CACHE_V2, value: "off"}
+        resources: {requests: {cpu: 20m, memory: 48Mi}, limits: {memory: 160Mi}}
+        readinessProbe: {httpGet: {path: /borda/saude, port: 8080}, periodSeconds: 10}
+        livenessProbe: {httpGet: {path: /borda/saude, port: 8080}, periodSeconds: 20}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: balcao-borda, namespace: balcao, labels: {app: balcao-borda}}
+spec:
+  type: NodePort
+  selector: {app: balcao-borda}
+  ports: [{name: http, port: 8080, targetPort: 8080, nodePort: 30502}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: balcao-carga
+  namespace: balcao
+  labels: {app: balcao-carga, parte: balcao-lab}
+  annotations: {kubernetes.io/change-cause: "carga simulada (clientes e operadoras fictícios)"}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: balcao-carga}}
+  template:
+    metadata: {labels: {app: balcao-carga, parte: balcao-lab}}
+    spec:
+      containers:
+      - name: carga
+        image: balcao-ferramentas:lab-1
+        imagePullPolicy: IfNotPresent
+        command: ["python", "carga.py"]
+        envFrom: [{secretRef: {name: balcao-lab}}]
+        resources: {requests: {cpu: 10m, memory: 40Mi}, limits: {memory: 128Mi}}
+---
+apiVersion: batch/v1
+kind: Job
+metadata: {name: balcao-semente, namespace: balcao, labels: {parte: balcao-lab}}
+spec:
+  backoffLimit: 8
+  template:
+    metadata: {labels: {app: balcao-semente, parte: balcao-lab}}
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: semente
+        image: balcao-ferramentas:lab-1
+        imagePullPolicy: IfNotPresent
+        command: ["python", "semente.py"]
+        envFrom: [{secretRef: {name: balcao-lab}}]

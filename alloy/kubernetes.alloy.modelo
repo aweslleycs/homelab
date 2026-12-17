@@ -1,0 +1,50 @@
+// Ligado pelo subir.ps1 quando o Kubernetes está de pé: ele copia este arquivo para kubernetes.alloy.
+// ---- Kubernetes: log dos pods pela API, com a conta de serviço monitoring/alloy (só leitura, só 3 namespaces)
+discovery.kubernetes "pods" {
+  role              = "pod"
+  api_server        = "https://kubernetes.docker.internal:6443"
+  bearer_token_file = "/etc/alloy/k8s/token"
+  tls_config {
+    ca_file = "/etc/alloy/k8s/ca.crt"
+  }
+  namespaces {
+    names = ["balcao", "tf-lab", "kube-system"]
+  }
+}
+
+discovery.relabel "pods" {
+  targets = discovery.kubernetes.pods.targets
+
+  rule {
+    target_label = "job"
+    replacement  = "kubernetes"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    target_label  = "namespace"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_name"]
+    target_label  = "pod"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_name"]
+    target_label  = "container"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_app"]
+    target_label  = "app"
+  }
+}
+
+loki.source.kubernetes "pods" {
+  targets    = discovery.relabel.pods.output
+  forward_to = [loki.process.limpa.receiver]
+  client {
+    api_server        = "https://kubernetes.docker.internal:6443"
+    bearer_token_file = "/etc/alloy/k8s/token"
+    tls_config {
+      ca_file = "/etc/alloy/k8s/ca.crt"
+    }
+  }
+}
