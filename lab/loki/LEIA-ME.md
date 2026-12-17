@@ -1,7 +1,7 @@
 # Laboratório de logs (Loki + Alloy)
 
-- **Loki** (contêiner `homelab-cockpit-loki-1`) guarda os logs por 7 dias. Config: `C:\homelab-sre\loki\loki.yaml`.
-- **Alloy** (contêiner `homelab-cockpit-alloy-1`) coleta e manda para o Loki. Config: `C:\homelab-sre\alloy\config.alloy`.
+- **Loki** (contêiner `homelab-cockpit-loki-1`) guarda os logs por 7 dias. Config: `C:\homelab\loki\loki.yaml`.
+- **Alloy** (contêiner `homelab-cockpit-alloy-1`) coleta e manda para o Loki. Config: `C:\homelab\alloy\config.alloy`.
   - Contêineres Docker: pelo `logs-proxy` (Docker só leitura).
   - Pods do Kubernetes (balcao, tf-lab, kube-system): pela API, com a conta `monitoring/alloy` (só lê pods e logs).
   - Interface do Alloy (o caminho de cada linha, componente por componente): http://localhost:12345
@@ -23,6 +23,6 @@ quantile_over_time(0.95, {container="erp-erp-web-1"} | pattern `<_> "<_>" <_> <_
 ```
 
 ## Editar o Alloy sem reiniciar
-1. Edite `config.alloy` (no servidor, `notepad C:\homelab-sre\alloy\config.alloy`).
+1. Edite `config.alloy` (no servidor, `notepad C:\homelab\alloy\config.alloy`).
 2. `curl.exe -X POST http://localhost:12345/-/reload`: tem que responder `config reloaded`. Se errar a sintaxe, ele recusa e continua com a config antiga.
 3. Gabarito do exercício de ruído: `gabarito\l5-trecho.alloy`.

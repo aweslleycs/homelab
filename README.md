@@ -1,4 +1,4 @@
-# Homelab SRE
+# Homelab
 
 Laboratório de observabilidade, Kubernetes e resposta a incidentes para rodar no seu computador, com cursos do zero ao avançado.
 
@@ -47,8 +47,8 @@ carga (2 operadoras e 16 clientes simulados)
 ## Subir
 
 ```powershell
-git clone https://github.com/aweslleycs/homelab-sre.git C:\homelab-sre
-cd C:\homelab-sre
+git clone https://github.com/aweslleycs/homelab.git C:\homelab
+cd C:\homelab
 powershell -ExecutionPolicy Bypass -File .\subir.ps1
 ```
 
@@ -62,7 +62,7 @@ A primeira vez leva de 10 a 20 minutos (download das imagens). O script:
 
 Opções: `-Tudo` (Zabbix, Portainer, ERP e terminal no console), ou avulsas `-Zabbix`, `-Portainer`, `-Erp`, `-Terminal`, `-SemKubernetes`.
 
-> As aulas citam a pasta `C:\homelab-sre`. Se clonar em outro lugar, tudo funciona igual; só troque o caminho quando a aula mandar abrir um arquivo.
+> As aulas citam a pasta `C:\homelab`. Se clonar em outro lugar, tudo funciona igual; só troque o caminho quando a aula mandar abrir um arquivo.
 
 ## Primeiro acesso
 

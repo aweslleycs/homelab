@@ -44,7 +44,7 @@ Terraform é declarativo: você escreve o estado final ("quero um contêiner ngi
 
 **Faça como eu fiz**
 
-1. No terminal: cd C:\homelab-sre\lab\terraform\site
+1. No terminal: cd C:\homelab\lab\terraform\site
 2. Abra o main.tf e complete os dois TODO (a imagem e o contêiner).
    <br>*Por quê:* resource "tipo" "nome": o tipo vem do provider; o nome é seu, para referenciar depois.
 3. Baixe o provider:
@@ -99,7 +99,7 @@ Qual a ordem segura no Terraform?
 
 <details><summary>Resposta da prática</summary>
 
-Gabarito em C:\homelab-sre\lab\terraform\gabarito\t1-site
+Gabarito em C:\homelab\lab\terraform\gabarito\t1-site
 
 </details>
 
@@ -178,7 +178,7 @@ Você trocou valores fixos por variáveis e o plan diz "No changes". Isso é bom
 
 <details><summary>Resposta da prática</summary>
 
-Gabarito em C:\homelab-sre\lab\terraform\gabarito\t2-variaveis
+Gabarito em C:\homelab\lab\terraform\gabarito\t2-variaveis
 
 </details>
 
@@ -283,7 +283,7 @@ fmt padroniza a escrita (diff limpo no git); validate confere a sintaxe e as ref
 
 **Faça como eu fiz**
 
-1. Na pasta site (C:\homelab-sre\lab\terraform\site), formate:
+1. Na pasta site (C:\homelab\lab\terraform\site), formate:
    ```
    terraform fmt -check; terraform fmt
    ```
@@ -358,7 +358,7 @@ Resource cria e gerencia; data source só lê algo que já existe. O namespace t
 
 **Faça como eu fiz**
 
-1. cd C:\homelab-sre\lab\terraform\k8s e complete os dois TODO do main.tf.
+1. cd C:\homelab\lab\terraform\k8s e complete os dois TODO do main.tf.
 2. Prepare e veja o plano:
    ```
    terraform init; terraform plan
@@ -407,7 +407,7 @@ Por que o namespace tf-lab é lido com data e não criado com resource?
 
 <details><summary>Resposta da prática</summary>
 
-Gabarito em C:\homelab-sre\lab\terraform\gabarito\t4-k8s
+Gabarito em C:\homelab\lab\terraform\gabarito\t4-k8s
 
 </details>
 
@@ -431,7 +431,7 @@ count cria N cópias numeradas (web[0], web[1]). Tirar o item do meio renumera t
 
 **Faça como eu fiz**
 
-1. Numa pasta nova (C:\homelab-sre\lab\terraform\multi), crie 2 contêineres nginx com count = 2, portas 8097 e 8098.
+1. Numa pasta nova (C:\homelab\lab\terraform\multi), crie 2 contêineres nginx com count = 2, portas 8097 e 8098.
    <br>*Por quê:* Use count.index para variar nome e porta.
 2. Aplique, depois mude para count = 1 e rode o plan.
    <br>*Por quê:* Destrói o [1]. Até aqui, tudo bem.
@@ -570,7 +570,7 @@ Você moveu um recurso para dentro de um módulo. Sem o bloco moved, o que o pla
 
 <details><summary>Resposta da prática</summary>
 
-Gabarito em C:\homelab-sre\lab\terraform\gabarito\t5-modulo
+Gabarito em C:\homelab\lab\terraform\gabarito\t5-modulo
 
 </details>
 
@@ -657,7 +657,7 @@ Ao importar um contêiner criado na mão, o plan diz "must be replaced". O que f
 
 <details><summary>Resposta da prática</summary>
 
-Gabarito em C:\homelab-sre\lab\terraform\gabarito\t6-import
+Gabarito em C:\homelab\lab\terraform\gabarito\t6-import
 
 </details>
 

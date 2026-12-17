@@ -813,7 +813,7 @@ Uma recording rule calcula uma expressão a cada intervalo e grava o resultado c
 
 **Faça como eu fiz**
 
-1. Abra o arquivo de regras: notepad C:\homelab-sre\prometheus\rules.yml
+1. Abra o arquivo de regras: notepad C:\homelab\prometheus\rules.yml
    <br>*Por quê:* É o mesmo arquivo dos 16 alertas. Regras de gravação e de alerta convivem no mesmo grupo ou em grupos separados.
 2. Crie um grupo novo no fim do arquivo:
    ```

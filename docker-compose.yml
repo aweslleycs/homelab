@@ -1,4 +1,4 @@
-# Homelab SRE — pilha principal (métricas, logs, painéis).
+# Homelab — pilha principal (métricas, logs, painéis).
 # Suba com o subir.ps1 (Windows) ou subir.sh (Linux/macOS): ele cria o .env, os tokens e liga o resto na ordem.
 # Perfis opcionais:  --profile zabbix  (Zabbix 8 + Postgres)   --profile portainer  (Portainer)
 # O nome do projeto fica "homelab-cockpit": as aulas citam os contêineres por esse nome (ex.: homelab-cockpit-grafana-1).

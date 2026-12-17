@@ -2,7 +2,7 @@
 # EXECUTAR COMO ADMINISTRADOR. Idempotente: pode rodar de novo.
 #
 # Uso:
-#   powershell -ExecutionPolicy Bypass -File C:\homelab-sre\lab\ABRIR-REDE-ADMIN.ps1 -ChavePublica "ssh-ed25519 AAAA... usuario@outra-maquina"
+#   powershell -ExecutionPolicy Bypass -File C:\homelab\lab\ABRIR-REDE-ADMIN.ps1 -ChavePublica "ssh-ed25519 AAAA... usuario@outra-maquina"
 #
 # A chave publica vem da OUTRA maquina:  ssh-keygen -t ed25519   e depois  type $env:USERPROFILE\.ssh\id_ed25519.pub
 param(
@@ -56,7 +56,7 @@ New-ItemProperty -Path 'HKLM:\SOFTWARE\OpenSSH' -Name DefaultShell -Value 'C:\Wi
 
 # tarefas agendadas que rodam na SESSAO GRAFICA do usuario (apps de janela nao iniciam direto por SSH)
 $usuario = $env:USERNAME
-$raiz = 'C:\homelab-sre'
+$raiz = 'C:\homelab'
 $tarefas = @(
   @{ n='Homelab-ReiniciarDocker'; c="powershell -NoProfile -ExecutionPolicy Bypass -File $raiz\lab\reiniciar-docker.ps1" },
   @{ n='Homelab-IniciarWTC';      c='powershell -NoProfile -ExecutionPolicy Bypass -File C:\Balcão-Connect-NEXT-PORTATIL-2026-10-24\INICIAR-NEXT.ps1 -Rede Wifi' }

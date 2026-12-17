@@ -1831,7 +1831,7 @@
    "conceito": "Uma recording rule calcula uma expressão a cada intervalo e grava o resultado como métrica nova. Painéis e alertas passam a ler a série pronta: mais rápido, mais barato e todo mundo usa a mesma conta. Convenção de nome: nível:métrica:operação (ex.: balcao:p95_ms:2m).",
    "passos": [
     {
-     "f": "Abra o arquivo de regras: notepad C:\\homelab-sre\\prometheus\\rules.yml",
+     "f": "Abra o arquivo de regras: notepad C:\\homelab\\prometheus\\rules.yml",
      "p": "É o mesmo arquivo dos 16 alertas. Regras de gravação e de alerta convivem no mesmo grupo ou em grupos separados."
     },
     {
@@ -2180,7 +2180,7 @@
     "Tentar buscar só por texto, sem chaves: o LogQL exige um seletor de rótulo."
    ],
    "resposta": "sum(count_over_time({namespace=\"balcao\", app=\"balcao-api\"}[5m]))",
-   "alem": "Ajuda: C:\\homelab-sre\\lab\\loki\\LEIA-ME.md",
+   "alem": "Ajuda: C:\\homelab\\lab\\loki\\LEIA-ME.md",
    "check": {
     "pergunta": "Quantas linhas a API do Balcão escreveu nos últimos 5 minutos? (±20%)",
     "q": "sum(count_over_time({namespace=\"balcao\", app=\"balcao-api\"}[5m]))",
@@ -2654,7 +2654,7 @@
      "c": "{container=\"ruido-mongodb\"} |~ \"Connection (accepted|ended)\""
     },
     {
-     "f": "No servidor: notepad C:\\homelab-sre\\alloy\\config.alloy",
+     "f": "No servidor: notepad C:\\homelab\\alloy\\config.alloy",
      "p": "A pasta do Alloy é montada inteira no contêiner: editou, recarrega."
     },
     {
@@ -2675,7 +2675,7 @@
     "Cortar com regex larga demais e perder log útil do Mongo.",
     "Editar o arquivo e esquecer o reload."
    ],
-   "resposta": "Gabarito em C:\\homelab-sre\\lab\\loki\\gabarito\\l5-trecho.alloy",
+   "resposta": "Gabarito em C:\\homelab\\lab\\loki\\gabarito\\l5-trecho.alloy",
    "check": {
     "pergunta": "Depois do corte: quantas linhas 'Connection ended' o ruido-mongodb mandou nos últimos 2 minutos?",
     "q": "sum(count_over_time({container=\"ruido-mongodb\"} |= \"Connection ended\" [2m])) or vector(0)",
@@ -3574,7 +3574,7 @@
    "conceito": "Um manifesto \"pronto para produção\" tem: réplicas, rótulos coerentes, requests e limits, readiness e liveness, securityContext sem root e um Service. --dry-run=server manda o manifesto para a API validar (inclusive cota e LimitRange) sem criar nada.",
    "passos": [
     {
-     "f": "No servidor, crie C:\\homelab-sre\\lab\\k8s-treino\\web.yaml com um Deployment nginx:alpine de 1 réplica no namespace tf-lab.",
+     "f": "No servidor, crie C:\\homelab\\lab\\k8s-treino\\web.yaml com um Deployment nginx:alpine de 1 réplica no namespace tf-lab.",
      "p": "Use labels app: treino-web no metadata, no selector e no template: o selector precisa casar com os rótulos do template."
     },
     {
@@ -4274,7 +4274,7 @@
    "conceito": "Runbook é a receita para um alerta: o que significa, como confirmar, como mitigar, quando escalar. Bom runbook é curto, tem comando pronto para copiar e começa pela mitigação. Todo alerta deveria apontar para um (anotação runbook_url).",
    "passos": [
     {
-     "f": "Crie C:\\homelab-sre\\lab\\runbooks\\BalcaoErros5xx.md com 5 seções: Significado, Impacto, Confirmar, Mitigar, Escalar."
+     "f": "Crie C:\\homelab\\lab\\runbooks\\BalcaoErros5xx.md com 5 seções: Significado, Impacto, Confirmar, Mitigar, Escalar."
     },
     {
      "f": "Em Confirmar, cole as consultas: % de erro, quebra por rota e o log logfmt dos 5xx.",
@@ -4291,7 +4291,7 @@
     {
      "f": "Acrescente na regra BalcaoErros5xx (rules.yml) uma anotação apontando para o arquivo e recarregue.",
      "p": "annotations: runbook_url aparece no alerta e, com Alertmanager, na notificação.",
-     "c": "annotations:\n  runbook_url: \"file:///C:/homelab-sre/lab/runbooks/BalcaoErros5xx.md\""
+     "c": "annotations:\n  runbook_url: \"file:///C:/homelab/lab/runbooks/BalcaoErros5xx.md\""
     }
    ],
    "veja": "Um arquivo que resolveu o incidente sem você pensar.",
@@ -5081,7 +5081,7 @@
      "c": "docker exec (docker ps -qf name=prometheus) promtool check rules /etc/prometheus/rules.yml"
     },
     {
-     "f": "Crie C:\\homelab-sre\\prometheus\\testes.yml com um teste para a BalcaoErros5xx:",
+     "f": "Crie C:\\homelab\\prometheus\\testes.yml com um teste para a BalcaoErros5xx:",
      "p": "input_series descreve as séries ao longo do tempo (\"0+10x20\" = começa em 0 e soma 10 a cada passo, 20 vezes). alert_rule_test diz o que deve estar firing em cada instante.",
      "c": "rule_files: [rules.yml]\nevaluation_interval: 15s\ntests:\n  - interval: 15s\n    input_series:\n      - series: 'balcao_http_requests_total{status=\"500\",route=\"/api/pedidos\"}'\n        values: \"0+10x40\"\n      - series: 'balcao_http_requests_total{status=\"200\",route=\"/api/pedidos\"}'\n        values: \"0+10x40\"\n    alert_rule_test:\n      - eval_time: 8m\n        alertname: BalcaoErros5xx\n        exp_alerts:\n          - exp_labels: {severity: critical}"
     },
@@ -5213,7 +5213,7 @@
    "conceito": "O Prometheus só decide que um alerta está firing. O Alertmanager decide quem recebe, como agrupa (10 alertas do mesmo incidente viram 1 mensagem), o que inibe (se o servidor caiu, não avisa de cada serviço dele) e o que silencia (manutenção). O homelab ainda não tem um: falta você escolher o canal.",
    "passos": [
     {
-     "f": "Crie C:\\homelab-sre\\lab\\alertmanager\\alertmanager.yml com uma rota padrão e uma rota para severity=critical.",
+     "f": "Crie C:\\homelab\\lab\\alertmanager\\alertmanager.yml com uma rota padrão e uma rota para severity=critical.",
      "p": "group_by: [alertname] junta alertas iguais; group_wait 30s espera chegar o resto; repeat_interval 4h lembra se continuar."
     },
     {
@@ -5222,12 +5222,12 @@
     {
      "f": "Valide sem subir nada:",
      "p": "amtool vem na imagem do Alertmanager. --rm apaga o contêiner no fim.",
-     "c": "docker run --rm -v C:\\homelab-sre\\lab\\alertmanager:/c --entrypoint amtool prom/alertmanager check-config /c/alertmanager.yml"
+     "c": "docker run --rm -v C:\\homelab\\lab\\alertmanager:/c --entrypoint amtool prom/alertmanager check-config /c/alertmanager.yml"
     },
     {
      "f": "Teste a rota de um alerta imaginário:",
      "p": "Mostra qual receiver receberia um alerta com esses rótulos.",
-     "c": "docker run --rm -v C:\\homelab-sre\\lab\\alertmanager:/c --entrypoint amtool prom/alertmanager config routes test --config.file=/c/alertmanager.yml severity=critical alertname=BalcaoErros5xx"
+     "c": "docker run --rm -v C:\\homelab\\lab\\alertmanager:/c --entrypoint amtool prom/alertmanager config routes test --config.file=/c/alertmanager.yml severity=critical alertname=BalcaoErros5xx"
     },
     {
      "f": "Escreva qual canal você quer de verdade (e-mail, Telegram…) e o que mudaria no arquivo.",
@@ -5267,7 +5267,7 @@
    "desafio": {
     "tipo": "rx",
     "t": "Valide o seu alertmanager.yml com o amtool.",
-    "sol": "docker run --rm -v C:\\homelab-sre\\lab\\alertmanager:/c --entrypoint amtool prom/alertmanager check-config /c/alertmanager.yml",
+    "sol": "docker run --rm -v C:\\homelab\\lab\\alertmanager:/c --entrypoint amtool prom/alertmanager check-config /c/alertmanager.yml",
     "por": "Valida sem subir nada.",
     "rx": "(?=.*(?:amtool))(?=.*(?:check-config))"
    }
@@ -5352,7 +5352,7 @@
    "conceito": "Terraform é declarativo: você escreve o estado final (\"quero um contêiner nginx na porta 8095\"), não os passos. init baixa os providers (o plugin que sabe falar com Docker); plan compara o código com a realidade e mostra o que faria; apply executa. Nunca pule o plan.",
    "passos": [
     {
-     "f": "No terminal: cd C:\\homelab-sre\\lab\\terraform\\site"
+     "f": "No terminal: cd C:\\homelab\\lab\\terraform\\site"
     },
     {
      "f": "Abra o main.tf e complete os dois TODO (a imagem e o contêiner).",
@@ -5378,7 +5378,7 @@
    "erros": [
     "Rodar o apply em outra pasta (o Terraform lê só os .tf da pasta atual)."
    ],
-   "resposta": "Gabarito em C:\\homelab-sre\\lab\\terraform\\gabarito\\t1-site",
+   "resposta": "Gabarito em C:\\homelab\\lab\\terraform\\gabarito\\t1-site",
    "abrir": {
     "r": "Site do lab",
     "p": 8095,
@@ -5459,7 +5459,7 @@
    "erros": [
     "Aplicar o plan com porta 8096 sem querer e derrubar o site por alguns segundos."
    ],
-   "resposta": "Gabarito em C:\\homelab-sre\\lab\\terraform\\gabarito\\t2-variaveis",
+   "resposta": "Gabarito em C:\\homelab\\lab\\terraform\\gabarito\\t2-variaveis",
    "mc": {
     "p": "Você trocou valores fixos por variáveis e o plan diz \"No changes\". Isso é bom?",
     "alts": [
@@ -5573,7 +5573,7 @@
    "conceito": "fmt padroniza a escrita (diff limpo no git); validate confere a sintaxe e as referências sem tocar na realidade; plan -out salva o plano num arquivo, e apply desse arquivo aplica exatamente o que foi revisado, nada a mais.",
    "passos": [
     {
-     "f": "Na pasta site (C:\\homelab-sre\\lab\\terraform\\site), formate:",
+     "f": "Na pasta site (C:\\homelab\\lab\\terraform\\site), formate:",
      "p": "-check só diz se está fora do padrão (útil no CI); sem ele, corrige.",
      "c": "terraform fmt -check; terraform fmt"
     },
@@ -5641,7 +5641,7 @@
    "conceito": "Resource cria e gerencia; data source só lê algo que já existe. O namespace tf-lab é do homelab, não seu: por isso você o lê com data, e o Terraform nunca vai tentar apagá-lo.",
    "passos": [
     {
-     "f": "cd C:\\homelab-sre\\lab\\terraform\\k8s e complete os dois TODO do main.tf."
+     "f": "cd C:\\homelab\\lab\\terraform\\k8s e complete os dois TODO do main.tf."
     },
     {
      "f": "Prepare e veja o plano:",
@@ -5661,7 +5661,7 @@
    "erros": [
     "Criar o namespace como resource: o Terraform passaria a ser \"dono\" e apagaria no destroy."
    ],
-   "resposta": "Gabarito em C:\\homelab-sre\\lab\\terraform\\gabarito\\t4-k8s",
+   "resposta": "Gabarito em C:\\homelab\\lab\\terraform\\gabarito\\t4-k8s",
    "abrir": {
     "r": "Site no Kubernetes",
     "p": 30095,
@@ -5716,7 +5716,7 @@
    "conceito": "count cria N cópias numeradas (web[0], web[1]). Tirar o item do meio renumera tudo e o Terraform recria o que não devia. for_each usa chaves (web[\"azul\"], web[\"verde\"]): tirar uma chave mexe só nela.",
    "passos": [
     {
-     "f": "Numa pasta nova (C:\\homelab-sre\\lab\\terraform\\multi), crie 2 contêineres nginx com count = 2, portas 8097 e 8098.",
+     "f": "Numa pasta nova (C:\\homelab\\lab\\terraform\\multi), crie 2 contêineres nginx com count = 2, portas 8097 e 8098.",
      "p": "Use count.index para variar nome e porta."
     },
     {
@@ -5809,7 +5809,7 @@
    "erros": [
     "Esquecer o moved da imagem e ela ser recriada."
    ],
-   "resposta": "Gabarito em C:\\homelab-sre\\lab\\terraform\\gabarito\\t5-modulo",
+   "resposta": "Gabarito em C:\\homelab\\lab\\terraform\\gabarito\\t5-modulo",
    "mc": {
     "p": "Você moveu um recurso para dentro de um módulo. Sem o bloco moved, o que o plan faz?",
     "alts": [
@@ -5878,7 +5878,7 @@
    "erros": [
     "Aplicar com \"must be replaced\": o contêiner que você queria adotar é destruído."
    ],
-   "resposta": "Gabarito em C:\\homelab-sre\\lab\\terraform\\gabarito\\t6-import",
+   "resposta": "Gabarito em C:\\homelab\\lab\\terraform\\gabarito\\t6-import",
    "mc": {
     "p": "Ao importar um contêiner criado na mão, o plan diz \"must be replaced\". O que fazer?",
     "alts": [
@@ -6129,7 +6129,7 @@
    "passos": [
     {
      "f": "Abra o terminal do Atlas (›_ no menu, à esquerda) e veja onde você está:",
-     "p": "O terminal abre em C:\\homelab-sre, a pasta raiz do homelab. Tudo o que roda aqui (Prometheus, Grafana, o laboratório do Balcão) foi descrito em arquivos dessa pasta.",
+     "p": "O terminal abre em C:\\homelab, a pasta raiz do homelab. Tudo o que roda aqui (Prometheus, Grafana, o laboratório do Balcão) foi descrito em arquivos dessa pasta.",
      "c": "Get-Location"
     },
     {
@@ -7000,7 +7000,7 @@
     {
      "f": "O que vai rodar:",
      "p": "O próprio PowerShell rodando o seu script; *>> manda toda a saída para o fim do checa.log.",
-     "c": "$acao = New-ScheduledTaskAction -Execute powershell.exe -Argument \"-NoProfile -ExecutionPolicy Bypass -Command & C:\\homelab-sre\\lab\\meus\\checa.ps1 *>> C:\\homelab-sre\\lab\\meus\\checa.log\""
+     "c": "$acao = New-ScheduledTaskAction -Execute powershell.exe -Argument \"-NoProfile -ExecutionPolicy Bypass -Command & C:\\homelab\\lab\\meus\\checa.ps1 *>> C:\\homelab\\lab\\meus\\checa.log\""
     },
     {
      "f": "Quando: daqui a 1 minuto e depois de 15 em 15:",
@@ -7015,7 +7015,7 @@
     {
      "f": "Rode agora e veja o resultado:",
      "p": "LastTaskResult 0 = o script saiu com exit 0.",
-     "c": "Start-ScheduledTask MeuChecaHomelab; Start-Sleep 8; Get-ScheduledTaskInfo MeuChecaHomelab | Select-Object LastRunTime, LastTaskResult; Get-Content C:\\homelab-sre\\lab\\meus\\checa.log -Tail 3"
+     "c": "Start-ScheduledTask MeuChecaHomelab; Start-Sleep 8; Get-ScheduledTaskInfo MeuChecaHomelab | Select-Object LastRunTime, LastTaskResult; Get-Content C:\\homelab\\lab\\meus\\checa.log -Tail 3"
     },
     {
      "f": "Desfaça: apague a tarefa:",
@@ -7997,7 +7997,7 @@
     {
      "t": "Perguntar ao Terraform",
      "d": "O plan compara o código com a realidade e mostra o drift: replicas \"0\" -> \"1\", 1 to change.",
-     "cmd": "cd C:\\homelab-sre\\lab\\terraform\\k8s && terraform plan",
+     "cmd": "cd C:\\homelab\\lab\\terraform\\k8s && terraform plan",
      "e": "O plan compara código e realidade e mostra exatamente o que difere."
     },
     {

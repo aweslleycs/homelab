@@ -35,7 +35,7 @@ const RUIM = { p95: 800, erros: 5, cpu: 85, alvosFora: 1, espera: 1, waitApi: 1,
 const BAIXO = { repMongo: 1, repTf: 1, siteTf: 1, repApi: 2, repProxy: 1, mongoUp: 1 };
 const NIVEIS_INC = ['', 'Iniciante', 'Intermediário', 'Avançado'];
 let NIVEIS_EX = ['', 'Fundamentos', 'Operação', 'Diagnóstico', 'Avançado', 'Especialista'];
-const SERVIDOR = 'localhost', TREINO = 'C:\\homelab-sre\\lab\\treino.ps1';
+const SERVIDOR = 'localhost', TREINO = 'C:\\homelab\\lab\\treino.ps1';
 const cmdTreino = (caso) => `powershell -NoProfile -ExecutionPolicy Bypass -File ${TREINO} ${caso ? '-Caso ' + caso : '-Desfazer'}`;
 
 const dois = (n) => String(n).padStart(2, '0');

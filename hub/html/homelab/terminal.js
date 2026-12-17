@@ -32,7 +32,7 @@ export function criaTerminal({ casa, fonte, vivo, esc }) {
       <span class="hl__termEst"><span class="hl__ponto"></span><em>desligado</em></span>
       <div class="hl__dir"><button type="button" class="hl__link mono" data-t="dicas" aria-expanded="false">atalhos</button><button type="button" class="hl__link mono" data-t="limpa">limpar</button><button type="button" class="hl__link mono" data-t="reconecta">reconectar ↻</button><button type="button" class="hl__sair mono" data-t="fecha">Fechar ✕</button></div>
     </div>
-    <p class="hl__termDicas mono" hidden>Enter roda · ↑ ↓ repetem comandos anteriores · Tab completa nomes · Ctrl+C interrompe (com texto selecionado, copia) · Ctrl+V cola · cls limpa · o PowerShell abre em C:\\homelab-sre</p>
+    <p class="hl__termDicas mono" hidden>Enter roda · ↑ ↓ repetem comandos anteriores · Tab completa nomes · Ctrl+C interrompe (com texto selecionado, copia) · Ctrl+V cola · cls limpa · o PowerShell abre em C:\\homelab</p>
     <div class="hl__termCorpo"></div>
     <div class="hl__termFora" hidden></div>`;
   casa.appendChild(el);

@@ -51,7 +51,7 @@ O PowerShell trabalha sempre "dentro" de uma pasta (a pasta atual). Os comandos 
    ```
    Get-Location
    ```
-   <br>*Por quê:* O terminal abre em C:\homelab-sre, a pasta raiz do homelab. Tudo o que roda aqui (Prometheus, Grafana, o laboratório do Balcão) foi descrito em arquivos dessa pasta.
+   <br>*Por quê:* O terminal abre em C:\homelab, a pasta raiz do homelab. Tudo o que roda aqui (Prometheus, Grafana, o laboratório do Balcão) foi descrito em arquivos dessa pasta.
 2. Liste o que tem na pasta:
    ```
    Get-ChildItem
@@ -1080,7 +1080,7 @@ O Agendador de Tarefas é o cron do Windows. Uma tarefa tem três partes: a aç�
 
 1. O que vai rodar:
    ```
-   $acao = New-ScheduledTaskAction -Execute powershell.exe -Argument "-NoProfile -ExecutionPolicy Bypass -Command & C:\homelab-sre\lab\meus\checa.ps1 *>> C:\homelab-sre\lab\meus\checa.log"
+   $acao = New-ScheduledTaskAction -Execute powershell.exe -Argument "-NoProfile -ExecutionPolicy Bypass -Command & C:\homelab\lab\meus\checa.ps1 *>> C:\homelab\lab\meus\checa.log"
    ```
    <br>*Por quê:* O próprio PowerShell rodando o seu script; *>> manda toda a saída para o fim do checa.log.
 2. Quando: daqui a 1 minuto e depois de 15 em 15:
@@ -1095,7 +1095,7 @@ O Agendador de Tarefas é o cron do Windows. Uma tarefa tem três partes: a aç�
    <br>*Por quê:* Fica em Agendador de Tarefas › Biblioteca. Sem -User, roda só com você logado e não pede senha.
 4. Rode agora e veja o resultado:
    ```
-   Start-ScheduledTask MeuChecaHomelab; Start-Sleep 8; Get-ScheduledTaskInfo MeuChecaHomelab | Select-Object LastRunTime, LastTaskResult; Get-Content C:\homelab-sre\lab\meus\checa.log -Tail 3
+   Start-ScheduledTask MeuChecaHomelab; Start-Sleep 8; Get-ScheduledTaskInfo MeuChecaHomelab | Select-Object LastRunTime, LastTaskResult; Get-Content C:\homelab\lab\meus\checa.log -Tail 3
    ```
    <br>*Por quê:* LastTaskResult 0 = o script saiu com exit 0.
 5. Desfaça: apague a tarefa:

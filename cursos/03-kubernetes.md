@@ -867,7 +867,7 @@ Um manifesto "pronto para produção" tem: réplicas, rótulos coerentes, reques
 
 **Faça como eu fiz**
 
-1. No servidor, crie C:\homelab-sre\lab\k8s-treino\web.yaml com um Deployment nginx:alpine de 1 réplica no namespace tf-lab.
+1. No servidor, crie C:\homelab\lab\k8s-treino\web.yaml com um Deployment nginx:alpine de 1 réplica no namespace tf-lab.
    <br>*Por quê:* Use labels app: treino-web no metadata, no selector e no template: o selector precisa casar com os rótulos do template.
 2. Acrescente resources (requests 16Mi/10m, limits 48Mi/100m), readinessProbe e livenessProbe httpGet na porta 80.
    <br>*Por quê:* A cota do tf-lab é pequena (4 pods, 256 Mi): sem limits o pod é recusado.

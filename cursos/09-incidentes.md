@@ -638,7 +638,7 @@ Runbook é a receita para um alerta: o que significa, como confirmar, como mitig
 
 **Faça como eu fiz**
 
-1. Crie C:\homelab-sre\lab\runbooks\BalcaoErros5xx.md com 5 seções: Significado, Impacto, Confirmar, Mitigar, Escalar.
+1. Crie C:\homelab\lab\runbooks\BalcaoErros5xx.md com 5 seções: Significado, Impacto, Confirmar, Mitigar, Escalar.
 2. Em Confirmar, cole as consultas: % de erro, quebra por rota e o log logfmt dos 5xx.
    <br>*Por quê:* Quem está de plantão não precisa lembrar PromQL: copia e cola.
 3. Em Mitigar, ponha os passos em ordem do mais seguro para o mais arriscado.
@@ -648,7 +648,7 @@ Runbook é a receita para um alerta: o que significa, como confirmar, como mitig
 5. Acrescente na regra BalcaoErros5xx (rules.yml) uma anotação apontando para o arquivo e recarregue.
    ```
    annotations:
-  runbook_url: "file:///C:/homelab-sre/lab/runbooks/BalcaoErros5xx.md"
+  runbook_url: "file:///C:/homelab/lab/runbooks/BalcaoErros5xx.md"
    ```
    <br>*Por quê:* annotations: runbook_url aparece no alerta e, com Alertmanager, na notificação.
 

@@ -573,7 +573,7 @@ promtool vem com o Prometheus. check rules valida o arquivo; test rules roda cen
    docker exec (docker ps -qf name=prometheus) promtool check rules /etc/prometheus/rules.yml
    ```
    <br>*Por quê:* docker ps -qf name=prometheus devolve o id do contêiner. Confira em prometheus.yml (rule_files) o caminho do rules.yml dentro dele.
-2. Crie C:\homelab-sre\prometheus\testes.yml com um teste para a BalcaoErros5xx:
+2. Crie C:\homelab\prometheus\testes.yml com um teste para a BalcaoErros5xx:
    ```
    rule_files: [rules.yml]
 evaluation_interval: 15s
@@ -718,17 +718,17 @@ O Prometheus só decide que um alerta está firing. O Alertmanager decide quem r
 
 **Faça como eu fiz**
 
-1. Crie C:\homelab-sre\lab\alertmanager\alertmanager.yml com uma rota padrão e uma rota para severity=critical.
+1. Crie C:\homelab\lab\alertmanager\alertmanager.yml com uma rota padrão e uma rota para severity=critical.
    <br>*Por quê:* group_by: [alertname] junta alertas iguais; group_wait 30s espera chegar o resto; repeat_interval 4h lembra se continuar.
 2. Use um receiver de teste (webhook para um endereço qualquer) e acrescente uma inhibit_rule: AlvoPrometheusFora inibe os outros alertas do mesmo job.
 3. Valide sem subir nada:
    ```
-   docker run --rm -v C:\homelab-sre\lab\alertmanager:/c --entrypoint amtool prom/alertmanager check-config /c/alertmanager.yml
+   docker run --rm -v C:\homelab\lab\alertmanager:/c --entrypoint amtool prom/alertmanager check-config /c/alertmanager.yml
    ```
    <br>*Por quê:* amtool vem na imagem do Alertmanager. --rm apaga o contêiner no fim.
 4. Teste a rota de um alerta imaginário:
    ```
-   docker run --rm -v C:\homelab-sre\lab\alertmanager:/c --entrypoint amtool prom/alertmanager config routes test --config.file=/c/alertmanager.yml severity=critical alertname=BalcaoErros5xx
+   docker run --rm -v C:\homelab\lab\alertmanager:/c --entrypoint amtool prom/alertmanager config routes test --config.file=/c/alertmanager.yml severity=critical alertname=BalcaoErros5xx
    ```
    <br>*Por quê:* Mostra qual receiver receberia um alerta com esses rótulos.
 5. Escreva qual canal você quer de verdade (e-mail, Telegram…) e o que mudaria no arquivo.
@@ -748,7 +748,7 @@ Valide o seu alertmanager.yml com o amtool.
 <details><summary>Solução</summary>
 
 ```
-docker run --rm -v C:\homelab-sre\lab\alertmanager:/c --entrypoint amtool prom/alertmanager check-config /c/alertmanager.yml
+docker run --rm -v C:\homelab\lab\alertmanager:/c --entrypoint amtool prom/alertmanager check-config /c/alertmanager.yml
 ```
 
 Valida sem subir nada.

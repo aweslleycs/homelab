@@ -103,7 +103,7 @@ sum(count_over_time({namespace="balcao", app="balcao-api"}[5m]))
 - O seletor {…} escolhe os fluxos; o resto da consulta filtra.
 - count_over_time transforma linhas em número.
 
-**Para ir além:** Ajuda: C:\homelab-sre\lab\loki\LEIA-ME.md
+**Para ir além:** Ajuda: C:\homelab\lab\loki\LEIA-ME.md
 
 ---
 
@@ -532,7 +532,7 @@ Log também custa: disco, memória e tempo de busca. O lugar mais barato de cort
    {container="ruido-mongodb"} |~ "Connection (accepted|ended)"
    ```
    <br>*Por quê:* É um healthcheck de MongoDB abrindo e fechando conexão a cada 5 s (o contêiner ruido-mongodb imita um). Útil para ninguém.
-3. No servidor: notepad C:\homelab-sre\alloy\config.alloy
+3. No servidor: notepad C:\homelab\alloy\config.alloy
    <br>*Por quê:* A pasta do Alloy é montada inteira no contêiner: editou, recarrega.
 4. Dentro de loki.process "limpa", crie um stage.match com o seletor acima (aspas escapadas com \") e action = "drop".
    <br>*Por quê:* stage.match aplica os estágios de dentro só nas linhas que casam. Com action "drop", a linha some ali.
@@ -582,7 +582,7 @@ Onde é mais barato cortar log que não serve para nada?
 
 <details><summary>Resposta da prática</summary>
 
-Gabarito em C:\homelab-sre\lab\loki\gabarito\l5-trecho.alloy
+Gabarito em C:\homelab\lab\loki\gabarito\l5-trecho.alloy
 
 </details>
 

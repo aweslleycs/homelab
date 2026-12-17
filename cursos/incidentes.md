@@ -383,7 +383,7 @@ Leia a resolução só depois de tentar.
    ```
 3. **Perguntar ao Terraform**: O plan compara o código com a realidade e mostra o drift: replicas "0" -> "1", 1 to change.
    ```
-   cd C:\homelab-sre\lab\terraform\k8s && terraform plan
+   cd C:\homelab\lab\terraform\k8s && terraform plan
    ```
 4. **Reconciliar**: Aplique: o código é a fonte da verdade e o Terraform devolve o cluster ao declarado.
    ```

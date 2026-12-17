@@ -6,7 +6,7 @@ import json, os
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 ARQ = os.path.join(AQUI, '..', '..', 'hub', 'html', 'homelab', 'trilhas.json')
-LAB = r'C:\homelab-sre'
+LAB = r'C:\homelab'
 PROM = {'r': 'Prometheus · Query', 'p': 9090, 'c': '/query'}
 GRAF_EXP = {'r': 'Grafana · Explore', 'p': 3000, 'c': '/explore'}
 
@@ -524,7 +524,7 @@ E('i8', T, 4, 25, 'grafana', 'Runbook para o erro 500',
    P('Em Confirmar, cole as consultas: % de erro, quebra por rota e o log logfmt dos 5xx.', 'Quem está de plantão não precisa lembrar PromQL: copia e cola.'),
    P('Em Mitigar, ponha os passos em ordem do mais seguro para o mais arriscado.', 'Ex.: voltar a versão anterior (kubectl rollout undo) → reiniciar os pods (kubectl rollout restart) → escalar réplicas.'),
    P('Teste o runbook: ligue o incidente "Erro 500" e resolva lendo só o arquivo.', 'Se você precisou de algo que não estava escrito, acrescente.'),
-   P('Acrescente na regra BalcaoErros5xx (rules.yml) uma anotação apontando para o arquivo e recarregue.', 'annotations: runbook_url aparece no alerta e, com Alertmanager, na notificação.', 'annotations:\n  runbook_url: "file:///C:/homelab-sre/lab/runbooks/BalcaoErros5xx.md"')],
+   P('Acrescente na regra BalcaoErros5xx (rules.yml) uma anotação apontando para o arquivo e recarregue.', 'annotations: runbook_url aparece no alerta e, com Alertmanager, na notificação.', 'annotations:\n  runbook_url: "file:///C:/homelab/lab/runbooks/BalcaoErros5xx.md"')],
   veja='Um arquivo que resolveu o incidente sem você pensar.',
   erros=['Runbook que explica teoria em vez de dar o comando.'])
 E('i9', T, 4, 15, 'grafana', 'Comando do incidente: comunicação',
@@ -794,12 +794,12 @@ E('t11', T, 5, 30, 'terraform', 'State remoto com trava (backend S3 no MinIO)',
   erros=['Pôr access key no .tf e subir para o git.', 'Esquecer o use_path_style: o cliente tenta tfstate.localhost e falha.'])
 
 # ───────────────────────── Terminal (PowerShell e cmd) ─────────────────────────
-# Tudo roda no terminal do Atlas (›_ no menu), que já abre no servidor em C:\homelab-sre.
+# Tudo roda no terminal do Atlas (›_ no menu), que já abre no servidor em C:\homelab.
 T = 'terminal'
 E('w1', T, 1, 10, 'terminal', 'Onde estou e o que tem aqui',
   'Andar pelas pastas do servidor sem abrir o Explorer.',
   'O PowerShell trabalha sempre "dentro" de uma pasta (a pasta atual). Os comandos dele têm nome Verbo-Substantivo: Get-Location (ler onde estou), Set-Location (ir para outra pasta), Get-ChildItem (listar o que tem). Para facilitar, existem apelidos: pwd, cd, ls e dir fazem a mesma coisa.',
-  [P('Abra o terminal do Atlas (›_ no menu, à esquerda) e veja onde você está:', 'O terminal abre em C:\\homelab-sre, a pasta raiz do homelab. Tudo o que roda aqui (Prometheus, Grafana, o laboratório do Balcão) foi descrito em arquivos dessa pasta.', 'Get-Location'),
+  [P('Abra o terminal do Atlas (›_ no menu, à esquerda) e veja onde você está:', 'O terminal abre em C:\\homelab, a pasta raiz do homelab. Tudo o que roda aqui (Prometheus, Grafana, o laboratório do Balcão) foi descrito em arquivos dessa pasta.', 'Get-Location'),
    P('Liste o que tem na pasta:', 'Mode mostra se é pasta (d----) ou arquivo (-a---). Length é o tamanho em bytes. Repare em docker-compose.yml: é a receita dos containers do monitoramento.', 'Get-ChildItem'),
    P('Entre na pasta do Prometheus e liste:', 'cd é apelido de Set-Location. Caminho sem C:\\ na frente é relativo à pasta atual.', 'cd prometheus; Get-ChildItem'),
    P('Volte uma pasta:', '.. é sempre a pasta de cima. cd ~ leva para a sua pasta de usuário (C:\\Users\\voce).', 'cd ..'),
@@ -949,10 +949,10 @@ E('w12', T, 4, 15, 'terminal', 'Quando dá erro: try, catch e o que fazer',
 E('w13', T, 5, 20, 'terminal', 'Agendar a checagem (e desfazer)',
   'Fazer o Windows rodar seu script sozinho, de 15 em 15 minutos, guardando o resultado.',
   'O Agendador de Tarefas é o cron do Windows. Uma tarefa tem três partes: a ação (o que roda), o gatilho (quando) e as configurações (o que fazer se falhar). Aqui você agenda o checa.ps1 do exercício anterior e grava o resultado num log. No fim, apaga a tarefa: o servidor volta como estava.',
-  [P('O que vai rodar:', 'O próprio PowerShell rodando o seu script; *>> manda toda a saída para o fim do checa.log.', '$acao = New-ScheduledTaskAction -Execute powershell.exe -Argument "-NoProfile -ExecutionPolicy Bypass -Command & C:\\homelab-sre\\lab\\meus\\checa.ps1 *>> C:\\homelab-sre\\lab\\meus\\checa.log"'),
+  [P('O que vai rodar:', 'O próprio PowerShell rodando o seu script; *>> manda toda a saída para o fim do checa.log.', '$acao = New-ScheduledTaskAction -Execute powershell.exe -Argument "-NoProfile -ExecutionPolicy Bypass -Command & C:\\homelab\\lab\\meus\\checa.ps1 *>> C:\\homelab\\lab\\meus\\checa.log"'),
    P('Quando: daqui a 1 minuto e depois de 15 em 15:', '-Once -At + -RepetitionInterval = repete a partir desse horário.', '$quando = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 15)'),
    P('Registre a tarefa:', 'Fica em Agendador de Tarefas › Biblioteca. Sem -User, roda só com você logado e não pede senha.', 'Register-ScheduledTask -TaskName "MeuChecaHomelab" -Action $acao -Trigger $quando'),
-   P('Rode agora e veja o resultado:', 'LastTaskResult 0 = o script saiu com exit 0.', 'Start-ScheduledTask MeuChecaHomelab; Start-Sleep 8; Get-ScheduledTaskInfo MeuChecaHomelab | Select-Object LastRunTime, LastTaskResult; Get-Content C:\\homelab-sre\\lab\\meus\\checa.log -Tail 3'),
+   P('Rode agora e veja o resultado:', 'LastTaskResult 0 = o script saiu com exit 0.', 'Start-ScheduledTask MeuChecaHomelab; Start-Sleep 8; Get-ScheduledTaskInfo MeuChecaHomelab | Select-Object LastRunTime, LastTaskResult; Get-Content C:\\homelab\\lab\\meus\\checa.log -Tail 3'),
    P('Desfaça: apague a tarefa:', 'Sempre deixe o servidor como achou. -Confirm:$false não pergunta.', 'Unregister-ScheduledTask MeuChecaHomelab -Confirm:$false')],
   veja='LastTaskResult 0 e as linhas de status no checa.log. Depois do último passo, Get-ScheduledTask MeuChecaHomelab dá erro (não existe mais).',
   erros=['Usar caminho relativo na tarefa: o Agendador não roda na sua pasta. Use sempre o caminho completo.',

@@ -1,5 +1,5 @@
 ﻿# Treino do Atlas: dispara (e desfaz) as falhas de Docker e Kubernetes dos incidentes de treino.
-# Quem roda é você:  powershell -File C:\homelab-sre\lab\treino.ps1 -Caso <código>
+# Quem roda é você:  powershell -File C:\homelab\lab\treino.ps1 -Caso <código>
 # Desfazer tudo (se desistir ou o prazo acabar):  ... treino.ps1 -Desfazer
 # Os códigos vêm do Atlas; o script não diz o que quebrou, para não estragar a investigação.
 param([string]$Caso = '', [switch]$Desfazer)

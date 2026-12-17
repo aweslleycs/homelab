@@ -259,7 +259,7 @@ DESAFIOS = {
 'm10': ('eu', 'Acrescente ao seu template um item que lê o /health do Balcão e uma trigger se ele não responder 200.', None,
         'Item HTTP agent com “Retrieve mode: Headers” ou item de código de resposta; trigger quando for diferente de 200.', 'Template reaproveita: aplique em outro host e funciona igual.'),
 'm11': ('rx', 'Valide o seu alertmanager.yml com o amtool.', _rx('amtool', 'check-config'),
-        'docker run --rm -v C:\\homelab-sre\\lab\\alertmanager:/c --entrypoint amtool prom/alertmanager check-config /c/alertmanager.yml', 'Valida sem subir nada.'),
+        'docker run --rm -v C:\\homelab\\lab\\alertmanager:/c --entrypoint amtool prom/alertmanager check-config /c/alertmanager.yml', 'Valida sem subir nada.'),
 'm12': ('eu', 'Escreva a regra de “ticket” do burn rate: 6 em 6h e em 30m, severity warning.', None,
         '(... [6h]) / 0.005 > 6 and (... [30m]) / 0.005 > 6, for: 15m, severity: warning', 'Queima lenta não acorda ninguém: vira ticket.'),
 # Terraform
