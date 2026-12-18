@@ -10,6 +10,7 @@ Tudo é de mentira (dados criados pela semente), mas o comportamento é de app d
 Variáveis: MONGO_URL, MONGO_DB, JWT_SECRET, REG_KEY, APP_URLS.
 """
 import asyncio, base64, datetime as dt, hashlib, hmac, json, os, re, sys, time, uuid
+import secrets
 
 import bcrypt
 from aiohttp import web
@@ -19,7 +20,8 @@ from pymongo.errors import PyMongoError
 
 MONGO_URL = os.environ.get('MONGO_URL', 'mongodb://localhost:27017/?serverSelectionTimeoutMS=5000')
 MONGO_DB = os.environ.get('MONGO_DB', 'BalcaoLab')
-SEGREDO = os.environ.get('JWT_SECRET', 'troque-este-segredo').encode()
+# sem JWT_SECRET, gera um segredo aleatório a cada início (tokens antigos caem); nunca um valor padrão conhecido
+SEGREDO = (os.environ.get('JWT_SECRET') or secrets.token_urlsafe(48)).encode()
 REG_KEY = os.environ.get('REG_KEY', '')
 URLS = os.environ.get('APP_URLS', 'http://+:5002')
 VERSAO = os.environ.get('APP_VERSAO', 'lab-1')
@@ -98,7 +100,7 @@ def rota(metodo, padrao, papel=None):
 
 @rota('POST', '/auth/register')
 async def registrar(req, db, eu, corpo):
-    if not REG_KEY or corpo.get('registrationKey') != REG_KEY: return erro(403, 'Chave de cadastro inválida.')
+    if not REG_KEY or not secrets.compare_digest(str(corpo.get('registrationKey', '')).encode(), REG_KEY.encode()): return erro(403, 'Chave de cadastro inválida.')
     email = str(corpo.get('email', '')).lower()
     if await db.Users.find_one({'Email': email}): return erro(409, 'E-mail já cadastrado.')
     u = {'Name': corpo.get('name', ''), 'Email': email, 'Role': 'operator', 'CreatedAt': dt.datetime.now(UTC),

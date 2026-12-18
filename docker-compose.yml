@@ -18,7 +18,7 @@ services:
       - ./prometheus:/etc/prometheus:ro
       - prom-data:/prometheus
     extra_hosts: ["host.docker.internal:host-gateway"]
-    ports: ["9090:9090"]
+    ports: ["${HL_BIND:-127.0.0.1}:9090:9090"]
     mem_limit: 512m
 
   blackbox:
@@ -44,7 +44,7 @@ services:
       - /var/run:/var/run:ro
       - /sys:/sys:ro
       - /var/lib/docker/:/var/lib/docker:ro
-    ports: ["8081:8080"]
+    ports: ["${HL_BIND:-127.0.0.1}:8081:8080"]
     mem_limit: 256m
 
   grafana:
@@ -52,9 +52,9 @@ services:
     restart: unless-stopped
     environment:
       GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?defina GRAFANA_PASSWORD no .env (o subir.ps1 cria)}
       GF_PLUGINS_PREINSTALL_SYNC: alexanderzobnin-zabbix-app   # baixado na primeira subida (precisa de internet)
-      ZBX_API_PASSWORD: ${ZBX_API_PASSWORD}
+      ZBX_API_PASSWORD: ${ZBX_API_PASSWORD:?defina ZBX_API_PASSWORD no .env (o subir.ps1 cria)}
       GF_USERS_DEFAULT_THEME: dark
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
@@ -66,7 +66,7 @@ services:
       - ./plugins:/var/lib/grafana/plugins
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
-    ports: ["3000:3000"]
+    ports: ["${HL_BIND:-127.0.0.1}:3000:3000"]
     mem_limit: 1g
 
   # ---------------- Logs: o Loki guarda, o Alloy coleta ----------------
@@ -87,7 +87,7 @@ services:
       - ./alloy:/etc/alloy:ro     # pasta inteira: editar config.alloy e dar POST /-/reload funciona (k8s/ = token da conta monitoring/alloy)
       - alloy-data:/var/lib/alloy/data
     extra_hosts: ["host.docker.internal:host-gateway"]
-    ports: ["12345:12345"]
+    ports: ["${HL_BIND:-127.0.0.1}:12345:12345"]
     networks: [default, logs-priv]
     depends_on: [loki, logs-proxy]
     mem_limit: 192m
@@ -130,7 +130,7 @@ services:
     command: >
       postgres -c shared_buffers=256MB -c effective_cache_size=768MB -c work_mem=16MB
       -c max_connections=100 -c wal_compression=on -c synchronous_commit=off
-    environment: {POSTGRES_USER: zabbix, POSTGRES_PASSWORD: "${DB_PASSWORD}", POSTGRES_DB: zabbix}
+    environment: {POSTGRES_USER: zabbix, POSTGRES_PASSWORD: "${DB_PASSWORD:?defina DB_PASSWORD no .env (o subir.ps1 cria)}", POSTGRES_DB: zabbix}
     volumes: [pg-data:/var/lib/postgresql/data]
     shm_size: 256mb
     mem_limit: 1g
@@ -143,12 +143,12 @@ services:
     environment:
       DB_SERVER_HOST: postgres
       POSTGRES_USER: zabbix
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env (o subir.ps1 cria)}
       POSTGRES_DB: zabbix
       ZBX_CACHESIZE: 64M
       ZBX_VALUECACHESIZE: 32M
       ZBX_STARTPOLLERS: "5"
-    ports: ["10051:10051"]
+    ports: ["${HL_BIND:-127.0.0.1}:10051:10051"]
     mem_limit: 768m
 
   zabbix-web:
@@ -160,11 +160,11 @@ services:
       ZBX_SERVER_HOST: zabbix-server
       DB_SERVER_HOST: postgres
       POSTGRES_USER: zabbix
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env (o subir.ps1 cria)}
       POSTGRES_DB: zabbix
       PHP_TZ: ${TZ:-America/Sao_Paulo}
       PHP_MEMORY_LIMIT: 256M
-    ports: ["8080:8080"]
+    ports: ["${HL_BIND:-127.0.0.1}:8080:8080"]
     mem_limit: 512m
 
   # agente da própria máquina (host "homelab" no Zabbix)
@@ -186,7 +186,7 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - portainer-data:/data
-    ports: ["9000:9000", "9443:9443"]
+    ports: ["${HL_BIND:-127.0.0.1}:9000:9000", "${HL_BIND:-127.0.0.1}:9443:9443"]
     mem_limit: 256m
 
 volumes:

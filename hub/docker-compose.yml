@@ -8,7 +8,7 @@ services:
   hub:
     image: nginx:1.27-alpine
     restart: unless-stopped
-    ports: ["8090:80"]
+    ports: ["${HL_BIND:-127.0.0.1}:8090:80"]
     environment:
       TERM_CHAVE: ${TERM_CHAVE}           # liga o nginx ao terminal do console (terminal/terminal.py), vem do .env da raiz
       NGINX_ENVSUBST_FILTER: TERM_CHAVE   # o modelo só troca esta variável
