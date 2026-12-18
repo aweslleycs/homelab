@@ -131,7 +131,7 @@ Instale o [windows_exporter](https://github.com/prometheus-community/windows_exp
 
 ### Usar de outro computador da casa
 
-Rode `lab\ABRIR-REDE-ADMIN.ps1` como administrador: libera as portas do laboratório só para a rede local (perfil Privado) e liga o SSH com chave. Depois abra `http://<ip-da-máquina>:8090/homelab/` de qualquer aparelho da rede.
+Por padrão as portas só respondem neste PC (`HL_BIND=127.0.0.1` no `.env`). Para abrir para a rede de casa, troque para `HL_BIND=0.0.0.0`, rode `docker compose up -d` de novo e depois rode `lab\ABRIR-REDE-ADMIN.ps1` como administrador: libera as portas do laboratório só para a rede local (perfil Privado) e liga o SSH com chave. Depois abra `http://<ip-da-máquina>:8090/homelab/` de qualquer aparelho da rede.
 
 ## Parar, religar e limpar
 
